@@ -1541,9 +1541,10 @@ class BidsMap:
         if self.store and sourcefile.is_file():
             targetfile = self.store['target']/sourcefile.relative_to(self.store['source'])
             if not targetfile.is_file():
-                targetfile.parent.mkdir(parents=True, exist_ok=True)
                 LOGGER.verbose(f"Storing a copy of the discovered sample: {targetfile}")
-                runitem.provenance = str(shutil.copyfile(sourcefile, targetfile))
+                targetfile.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(sourcefile, targetfile)
+            runitem.provenance = str(targetfile)
 
         # Insert the run item
         self.add_dataformat(runitem.dataformat)                             # Add the dataformat if it doesn't exist
