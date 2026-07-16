@@ -89,6 +89,7 @@ DICOM:
       SeriesDescription:
       ImageType:
       ImageTypeText:
+      ComplexImageComponent:      # Bruker
       SequenceName:
       PulseSequenceName:
       SequenceVariant:
@@ -420,6 +421,7 @@ DICOM:
       SeriesDescription:
       ImageType:
       ImageTypeText:
+      ComplexImageComponent:            # Bruker
       SequenceName:
       PulseSequenceName:
       SequenceVariant:
@@ -520,6 +522,7 @@ DICOM:
       SeriesDescription:
       ImageType:
       ImageTypeText:
+      ComplexImageComponent:            # Bruker
       SequenceName:
       PulseSequenceName:
       SequenceVariant:
@@ -601,6 +604,7 @@ DICOM:
       SeriesDescription:
       ImageType:
       ImageTypeText:
+      ComplexImageComponent:            # Bruker
       SequenceName:
       PulseSequenceName:
       SequenceVariant:
@@ -671,6 +675,7 @@ DICOM:
       SeriesDescription:
       ImageType:
       ImageTypeText:
+      ComplexImageComponent:            # Bruker
       SequenceName:
       PulseSequenceName:
       SequenceVariant:
@@ -961,6 +966,7 @@ DICOM:
       SeriesDescription:
       ImageType:
       ImageTypeText:
+      ComplexImageComponent:            # Bruker
       SequenceName:
       PulseSequenceName:
       SequenceVariant:
@@ -1004,6 +1010,7 @@ DICOM:
       SeriesDescription:
       ImageType:
       ImageTypeText:
+      ComplexImageComponent:            # Bruker
       SequenceName:
       PulseSequenceName:
       SequenceVariant:

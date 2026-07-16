@@ -182,18 +182,18 @@ class Interface(PluginInterface):
                     if not run.datatype == '' and 'part' in run.bids and not run.bids['part'][-1] and run.attributes.get('ImageType'):    # part[-1]==0 -> part is not specified
                         try:
                             imagetype = ast.literal_eval(run.attributes['ImageType'])                               # E.g. ImageType = "['ORIGINAL', 'PRIMARY', 'M', 'ND']"
-                            if 'P' in imagetype:
+                            if 'P' in imagetype or run.attributes['ComplexImageComponent'] == 'PHASE':
                                 run.bids['part'][-1] = run.bids['part'].index('phase')                              # E.g. part = ['', mag, phase, real, imag, 0]
-                            # elif 'M' in imagetype:
+                            # elif 'M' in imagetype or run.attributes['ComplexImageComponent'] == 'MAGNITUDE':
                             #     run.bids['part'][-1] = run.bids['part'].index('mag')
-                            elif 'I' in imagetype:
+                            elif 'I' in imagetype or run.attributes['ComplexImageComponent'] == 'IMAGINARY':
                                 run.bids['part'][-1] = run.bids['part'].index('imag')
-                            elif 'R' in imagetype:
+                            elif 'R' in imagetype or run.attributes['ComplexImageComponent'] == 'REAL':
                                 run.bids['part'][-1] = run.bids['part'].index('real')
                             if run.bids['part'][-1]:
                                 LOGGER.verbose(f"Updated {run} entity: 'part' -> '{run.bids['part'][run.bids['part'][-1]]}' ({imagetype})")
                         except (ValueError, TypeError, SyntaxError, IndexError, KeyError) as eval_error:
-                            LOGGER.bcdebug(f"Could not evaluate 'ImageType' attribute: {run.attributes['ImageType']} from {run.datasource}\n{eval_error}")
+                            LOGGER.bcdebug(f"Could not evaluate 'ImageType'/'ComplexImageComponent' attribute: {run.attributes.get('ImageType')}/{run.attributes.get('ComplexImageComponent')} from {run.datasource}\n{eval_error}")
 
                 else:
                     LOGGER.bcdebug(f"Known sample: {run.datasource}")
