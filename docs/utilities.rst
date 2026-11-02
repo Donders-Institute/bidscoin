@@ -59,10 +59,12 @@ The bidscoin command-line utility serves as a central starting point to test and
       bidscoin -c myproject/bids format bibtex
       bidscoin --tracking show
 
+.. _dicomsort:
+
 dicomsort
 ---------
 
-The ``dicomsort`` command-line tool is a utility to move your flat- or DICOMDIR-organized files (see `above <#required-source-data-structure>`__) into a 'seriesfolder' organization. This can be useful to organize your source data in a more convenient and human readable way (DICOMDIR or flat DICOM directories can often be hard to comprehend). The BIDScoin tools will run dicomsort in a temporary folder if your data is not already organized in series-folders, so in principle you don't really need to run it yourself (unless when you have a single multi-subject DICOMDIR file for your entire repository). Running dicomsort beforehand does, however, give you more flexibility in handling special cases that are not handled properly and it can also give you a speed benefit. If dicomsort do not satisfy your needs, then have a look at this `DICOM reorganize <https://github.com/robertoostenveld/bids-tools/blob/master/doc/reorganize_dicom_files.md>`__ tool::
+The ``dicomsort`` command-line tool is a utility to move your flat- or DICOMDIR-organized files (see :ref:`above <supported-source-data-structures>`) into a 'seriesfolder' organization. This can be useful to organize your source data in a more convenient and human readable way (DICOMDIR or flat DICOM directories can often be hard to comprehend). The BIDScoin tools will run dicomsort in a temporary folder if your data is not already organized in series-folders, so in principle you don't really need to run it yourself (unless when you have a single multi-subject DICOMDIR file for your entire repository). Running dicomsort beforehand does, however, give you more flexibility in handling special cases that are not handled properly and it can also give you a speed benefit. If dicomsort do not satisfy your needs, then have a look at this `DICOM reorganize <https://github.com/robertoostenveld/bids-tools/blob/master/doc/reorganize_dicom_files.md>`__ tool::
 
     usage: dicomsort [-h] [-i PREFIX] [-j PREFIX] [-f SCHEME] [-n SCHEME] [-p PATTERN] [--force] [-d]
                      sourcefolder
@@ -108,6 +110,8 @@ The ``dicomsort`` command-line tool is a utility to move your flat- or DICOMDIR-
       dicomsort raw --subprefix sub- --sesprefix ses-
       dicomsort myproject/raw/DICOMDIR --subprefix pat^ --sesprefix
       dicomsort sub-011/ses-mri01/DICOMDIR -n '{AcquisitionNumber:05d}_{InstanceNumber:05d}.dcm'
+
+.. _rawmapper:
 
 rawmapper
 ---------

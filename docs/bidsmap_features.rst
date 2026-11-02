@@ -1,7 +1,11 @@
+.. _useful-bidsmap-features:
+
 Useful bidsmap features
 =======================
 
 The dictionary values in a bidsmap are not simple strings but have some special features that make BIDScoin powerful and flexible.
+
+.. _dynamic-values:
 
 Dynamic values
 --------------
@@ -14,9 +18,15 @@ As may have become clear from the above, dynamic values are BIDScoin's hidden po
 .. tip::
    Dynamic values with (or without) regular expressions can be hard to grasp and predict their outcome. To easily test out their working, you can just enter dynamic values in the bidseditor (in any value field) using single brackets and instantly obtain their resulting value
 
+.. _run-index:
+
 Run-index
 ---------
 If the run index is encoded in the header or filename, then the index number can be normally extracted using dynamic values. For instance, using ``{run: <<ProtocolName:run_nr-(.*?)_>>}`` in the bids output dictionary will give ``{run: 3}`` if the DICOM ProtocolName is ``t1_mprage_sag_run_nr-3_iso_1.0``. Yet, if the index information is not available in the header or filename, then it needs to be determined from the presence of other files in the output directory. To handle that, the run-index value can be a **dynamic number** (similar to a dynamic value). This dynamic number (e.g. ``{run: <<1>>}``) will be incremented during bidscoiner runtime if an output file with the same name already exists (so ``.._run-1_..`` will become ``.._run-2_..``). If the dynamic number if left empty (``{run: <<>>}``), then the run-index is omitted from the output filename if there are no other files with the same name (i.e. if only a single run was acquired). If that's not the case and multiple runs were acquired, then ``{run: <<>>}`` will behave the same as ``{run: <<1>>}``, i.e. then ``.._run-1_..``, ``.._run-2_..``, etc will be included in the output filenames.
+
+.. _field-maps:
+
+.. _fieldmaps:
 
 Field maps
 ----------
@@ -24,6 +34,8 @@ Field maps
 Field maps are MRI scans that are acquired and stored in various (sequences and manufacturer dependent) ways and may require some special treatment. For instance, it could be that you have ``magnitude1`` and ``magnitude2`` data in one series-folder (which is what Siemens can do). In that case, when running the bidseditor, you should select the ``magnitude1`` suffix and let bidscoiner automatically pick up the ``magnitude2`` during runtime (or vice versa). The same holds for ``phase1`` and ``phase2`` data.
 
 Field maps are typically acquired to be applied to other scans from the same session. As described in the following sections, there are two BIDS `metadata specifications <https://bids-specification.readthedocs.io/en/stable/04-modality-specific-files/01-magnetic-resonance-imaging-data.html#expressing-the-mr-protocol-intent-for-fieldmaps>`__ to indicate the associations with the target scans. Except for resting-state scans, it is important specify such metadata, or BIDS-apps may not use your acquired field map scans at all.
+
+.. _using-b0fieldidentifier-metadata:
 
 Using B0FieldIdentifier metadata
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -63,4 +75,4 @@ Using IntendedFor metadata
 
 ``IntendedFor`` is a legacy metadata specification that explicitly specifies a list of relative pathnames of the target images to which the field map should be applied. Unfortunately, this makes it suitable for handling basic use cases only, as it leaves it implicit from which images the field map should be computed (contrary to the B0FieldIdentifier tags described above). In BIDScoin, in the ``Metadata`` table, you can enter a dynamic ``IntendedFor`` search string (`Unix wildcard style <https://docs.python.org/3/library/pathlib.html#pathlib.Path.glob>`__) to automatically fill out the target pathnames during bidscoiner runtime. For example you can use a ``{IntendedFor: task-Stop*_bold}`` search pattern to specify all functional runs in the BIDS subject[/session] subfolder that have ``task-Stop`` and ``_bold`` as part of their filename (in the glob code implementation a ``*`` wildcard is automatically added to the start and end of the search pattern). Another more sophisticated example would be to use ``{IntendedFor: <<func/*Stop*Go_bold><func/*Reward*_bold>>}`` pattern to select e.g. all 'Stop1Go'-, 'Stop2Go'- and 'Reward' bold-runs as targets.
 
-In some cases, e.g. when a scan failed or a session was interrupted, you may have acquired multiple field maps and/or target scans with the same protocol, resulting in IntendedFor values in all field maps pointing to all targets. This is typically undesirable, and to avoid this you can limit the IntendedFor search by appending a colon-separated "bounding" term to the pattern to include only scans that were acquired adjacent to the fieldmap. The adjacency range of the bounding term can be specified with the same ``[start:stop]`` format as for the B0FieldIdentifier described above. For instance ``{IntendedFor: <<task:[-3:0]>>}`` will limit the bounded search to maximally three functional runs preceding the field map. Similarly, ``{IntendedFor: <<func/*Stop:[-2:2]>>}`` will limit the bounded search to maximally two preceding and two subsequent functional runs that have a "Stop" substring in the filename. For more explanation and examples see the `B0FieldIdentifier <#using-b0fieldidentifier-metadata>`__ section above.
+In some cases, e.g. when a scan failed or a session was interrupted, you may have acquired multiple field maps and/or target scans with the same protocol, resulting in IntendedFor values in all field maps pointing to all targets. This is typically undesirable, and to avoid this you can limit the IntendedFor search by appending a colon-separated "bounding" term to the pattern to include only scans that were acquired adjacent to the fieldmap. The adjacency range of the bounding term can be specified with the same ``[start:stop]`` format as for the B0FieldIdentifier described above. For instance ``{IntendedFor: <<task:[-3:0]>>}`` will limit the bounded search to maximally three functional runs preceding the field map. Similarly, ``{IntendedFor: <<func/*Stop:[-2:2]>>}`` will limit the bounded search to maximally two preceding and two subsequent functional runs that have a "Stop" substring in the filename. For more explanation and examples see the :ref:`B0FieldIdentifier <using-b0fieldidentifier-metadata>` section above.

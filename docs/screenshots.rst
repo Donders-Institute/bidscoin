@@ -22,7 +22,7 @@ The bidseditor
 .. figure:: ./_static/bidseditor_options.png
    :scale: 60%
 
-   The bidsmap options for BIDScoin and its plugins. The user can manage the plugins that will be used with the [Add] and [Remove] buttons, and save the current options to the template bidsmap by using the [Set as default] button.
+   The bidsmap options for BIDScoin and its plugins. The user can manage the plugins that will be used with the :guilabel:`Add` and :guilabel:`Remove` buttons, and save the current options to the template bidsmap by using the :guilabel:`Set as default` button.
 
 .. figure:: ./_static/bidseditor_compare.png
 

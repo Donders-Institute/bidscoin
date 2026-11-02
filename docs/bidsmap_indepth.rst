@@ -61,6 +61,8 @@ The structure of a data format section always consists of a 'participant' subsec
 
 *Snippet from the "DICOM" data format section of the bidsmap_dccn template, showing the 'participant' subsection*
 
+.. _run-items:
+
 Run-items
 ---------
 
@@ -68,10 +70,10 @@ As mentioned, in a bidsmap, the run-items are the key units that define how sour
 
 1. **The provenance field** contains the pathname of a source data sample that is representative for the run-item. The provenance data serves as a look-up key, and can be very useful for deeper inspection of the source data and for tracing back the conversion process, e.g. in case of encountering unexpected results.
 2. **The properties dictionary** contains file system properties of the data sample, i.e. the file path, the file name, the file size on disk and the number of files in the containing folder. Depending on your data management, these properties can extract e.g. subject labels or data types from your source data.
-3. **The attributes dictionary** contains attributes from the source data itself, such as the 'ProtocolName' from the DICOM header. The source attributes are typically a rich source of information of which a minimal subset is normally sufficient to identify the different data types in your source data repository. The attributes are read from (the header of) the source file itself or, if present, from an accompanying sidecar file. This sidecar file transparently extends (or supplants) the available source attributes, as if that data would have been written to (the header of) the source data file itself. The name of the sidecar file should be the same as the name of the first associated source file and have a ``.json`` file extension. For instance, the ``001.dcm``, ``002.dcm``, ``003.dcm``, [..], DICOM source images can have a sidecar file in the same directory named ``001.json`` (e.g. containing metadata that is not available in the DICOM header or that must be overruled). It should be noted that BIDScoin `plugins <./plugins.html>`__ will copy the extended attribute data over to the json sidecar files in your BIDS output folder, giving you additional control to generate your BIDS sidecar files (in addition to the meta dictionary described in point 5 below).
+3. **The attributes dictionary** contains attributes from the source data itself, such as the 'ProtocolName' from the DICOM header. The source attributes are typically a rich source of information of which a minimal subset is normally sufficient to identify the different data types in your source data repository. The attributes are read from (the header of) the source file itself or, if present, from an accompanying sidecar file. This sidecar file transparently extends (or supplants) the available source attributes, as if that data would have been written to (the header of) the source data file itself. The name of the sidecar file should be the same as the name of the first associated source file and have a ``.json`` file extension. For instance, the ``001.dcm``, ``002.dcm``, ``003.dcm``, [..], DICOM source images can have a sidecar file in the same directory named ``001.json`` (e.g. containing metadata that is not available in the DICOM header or that must be overruled). It should be noted that BIDScoin :doc:`plugins <plugins>` will copy the extended attribute data over to the json sidecar files in your BIDS output folder, giving you additional control to generate your BIDS sidecar files (in addition to the meta dictionary described in point 5 below).
 4. **The bids dictionary** contains the BIDS data type and entities that determine the filename of the BIDS output data. Instead of a normal string, a bids dictionary value can also be a list of strings, with the last list item being the (zero-based) list index that selects the actual value from the list. For instance the list ``{part: ['', 'mag', 'phase', 'real', 'imag', 2]}`` would select 'phase' as the value belonging to 'part'. A bids value list is represented in the bidseditor as a drop-down menu in which the user can choose between the values (i.e. set the list index).
-5. **The meta dictionary** contains custom key-value pairs that are added to the json sidecar file by the BIDScoin plugins. Metadata may well vary from session to session, hence this dictionary often contains dynamic attribute values that are evaluated during bidscoiner runtime (see the `special features <#special-bidsmap-features>`__ below).
-6. **The events dictionary** contains mapping data on how to convert stimulus log files to BIDS `task events <https://bids-specification.readthedocs.io/en/stable/modality-specific-files/task-events.html>`__ files. Currently, this dictionary is only used by the `events2bids <./plugins.html#events2bids-a-plugin-for-neurobs-presentation-log-data>`__ plugin.
+5. **The meta dictionary** contains custom key-value pairs that are added to the json sidecar file by the BIDScoin plugins. Metadata may well vary from session to session, hence this dictionary often contains dynamic attribute values that are evaluated during bidscoiner runtime (see the :ref:`special features <useful-bidsmap-features>` below).
+6. **The events dictionary** contains mapping data on how to convert stimulus log files to BIDS `task events <https://bids-specification.readthedocs.io/en/stable/modality-specific-files/task-events.html>`__ files. Currently, this dictionary is only used by the :ref:`events2bids <events2bids-a-plugin-for-stimulus-presentation-log-data>` plugin.
 
    .. dropdown:: More details...
 
@@ -108,14 +110,14 @@ As mentioned, in a bidsmap, the run-items are the key units that define how sour
 
       *A bidsmap snippet from a run-item, featuring its events dictionary*
 
-In sum, a run-item maps the input dictionaries (2) and (3) to the output dictionaries (4), (5) and (6), as illustrated in the figure below (and reflected in the `edit window <./screenshots.html>`__).
+In sum, a run-item maps the input dictionaries (2) and (3) to the output dictionaries (4), (5) and (6), as illustrated in the figure below (and reflected in the :doc:`edit window <screenshots>`).
 
 .. figure:: ./_static/bidsmap_sample.png
 
-   A snippet of a dataset bidsmap, featuring an example run-item from the 'anat' data type subsection within the 'DICOM' data format section. The arrow illustrates how the 'properties' and 'attributes' input dictionaries are mapped onto the 'bids' and 'meta' output dictionaries. Note that the 'part' value in the bids dictionary is a list, which appears in the bidseditor GUI as a drop-down menu (with the first empty item being selected). Also note the special double bracket `dynamic values <./bidsmap_features.html#dynamic-values>`__ (<<..>>).
+   A snippet of a dataset bidsmap, featuring an example run-item from the 'anat' data type subsection within the 'DICOM' data format section. The arrow illustrates how the 'properties' and 'attributes' input dictionaries are mapped onto the 'bids' and 'meta' output dictionaries. Note that the 'part' value in the bids dictionary is a list, which appears in the bidseditor GUI as a drop-down menu (with the first empty item being selected). Also note the special double bracket :ref:`dynamic values <dynamic-values>` (<<..>>).
 
 .. note::
-   Out of the box, BIDScoin plugins typically produce sidecar files that contain metadata from the source headers. However, when such metadata is missing (e.g. as for nibabel2bids), or when it needs to be appended or overruled, then users can add sidecar files to the source data (as explained `here <./bidsmap_indepth.html#run-items>`__) or add that metadata using the bidseditor (the latter takes precedence). Metadata keys with empty/missing values will be removed from the sidecar files.
+   Out of the box, BIDScoin plugins typically produce sidecar files that contain metadata from the source headers. However, when such metadata is missing (e.g. as for nibabel2bids), or when it needs to be appended or overruled, then users can add sidecar files to the source data (as explained :ref:`here <run-items>`) or add that metadata using the bidseditor (the latter takes precedence). Metadata keys with empty/missing values will be removed from the sidecar files.
 
 Run-item matching
 -----------------
@@ -134,6 +136,8 @@ Users normally don't have to know about or interact with the template bidsmap, a
 .. figure:: ./_static/bidsmap_flow.png
 
    Creation and application of a dataset bidsmap
+
+.. _building-your-own-template-bidsmap:
 
 Building your own template bidsmap
 ----------------------------------

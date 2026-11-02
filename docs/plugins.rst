@@ -9,25 +9,35 @@ As shown in the figure below, all interactions of BIDScoin routines with source 
 
 You can use the ``bidscoin`` utility to list, install or uninstall BIDScoin plugins, but the following plugins come pre-installed:
 
+.. _dcm2niix2bids:
+
 Dcm2niix2bids: a plugin for DICOM and PAR/REC data
 --------------------------------------------------
 
 The 'dcm2niix2bids' plugin is a wrapper around the well-known pydicom, nibabel and (in particular) `dcm2niix <https://github.com/rordenlab/dcm2niix>`__ tools to interact with and convert DICOM and Philips SPAR/REC source data. Pydicom is used to read DICOM attributes, nibabel is used to read PAR attribute values and dcm2niix is used to convert the DICOM and PAR/REC source data to NIfTI and create BIDS sidecar files. Personal data from the source header (e.g. Age, Sex) is added to the BIDS participants.tsv file. The plugin supports a custom tag ``PatientAgeDerived``, which computes age with high precision by taking the difference between ``AcquisitionDate`` and ``BirthDate``. Please cite: `DOI: 10.1016/j.jneumeth.2016.03.001 <https://doi.org/10.1016/j.jneumeth.2016.03.001>`__
+
+.. _spec2nii2bids:
 
 Spec2nii2bids: a plugin for MR spectroscopy data
 ------------------------------------------------
 
 The 'spec2nii2bids' plugin is a wrapper around the recent `spec2nii <https://github.com/wtclarke/spec2nii>`__ Python library to interact with and convert MR spectroscopy source data. Presently, the spec2nii2bids plugin is a first implementation that supports the conversion of Philips SPAR/SDAT files, Siemens Twix files and GE P-files to NIfTI, in conjunction with BIDS sidecar files. Personal data from the source header (e.g. Age, Sex) is added to the BIDS participants.tsv file. Please cite: `DOI: 10.1002/mrm.29418 <https://doi.org/10.1002/mrm.29418>`__
 
+.. _nibabel2bids:
+
 Nibabel2bids: a generic plugin for imaging data
 -----------------------------------------------
 
 The nibabel2bids plugin wraps around the versatile `nibabel <https://nipy.org/nibabel>`__ tool to convert a wide variety of data formats into NIfTI-files. Currently, the default template bidsmap is tailored to NIfTI source data only (but this can readily be extended), and BIDS sidecar files are not automatically produced by nibabel (but see the note further below). Please cite: `DOI: 10.5281/zenodo.591597 <https://doi.org/10.5281/zenodo.591597>`__
 
+.. _events2bids:
+
+.. _events2bids-a-plugin-for-stimulus-presentation-log-data:
+
 Events2bids: a plugin for stimulus presentation log data
 --------------------------------------------------------
 
-The events2bids plugin parses `NeuroBS <https://www.neurobs.com/>`__ Presentation, `PsychoPy <https://psychopy.org/>`__, as well as generic behavioural log files to BIDS task events files. See the `workflow page <./workflow.html#stimulus-events>`__ for usage.
+The events2bids plugin parses `NeuroBS <https://www.neurobs.com/>`__ Presentation, `PsychoPy <https://psychopy.org/>`__, as well as generic behavioural log files to BIDS task events files. See the :ref:`workflow page <stimulus-events>` for usage.
 
 The plugin programming interface
 --------------------------------

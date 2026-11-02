@@ -1,3 +1,5 @@
+.. _installation:
+
 Installation
 ============
 
@@ -15,6 +17,8 @@ If you have a working Python installation, then you can install BIDScoin directl
    $ python -m venv bidscoin        # This will create an environment for BIDScoin
    $ source bidscoin/bin/activate   # This activates the environment so you can use it
 
+.. _bidscoin-installation:
+
 BIDScoin installation
 ---------------------
 
@@ -29,7 +33,7 @@ To install BIDScoin on your system / activated virtual environment (see above) r
    $ pip install bidscoin[deface,spec2nii2bids] # Use this when you want to deface anatomical MRI scans and convert MRS data with the spec2nii2bids plugin
    $ pip install bidscoin[all]                  # Use this to install all extra packages
 
-These install commands can be run independently and will give you the latest stable release of BIDScoin and its `plugins <./options.html#dcm2niix2bids-plugin>`__. Alternatively, if you need to use the very latest (development/unstable) version of the software, you can also install BIDScoin directly from the github source code repository, e.g. like this:
+These install commands can be run independently and will give you the latest stable release of BIDScoin and its :ref:`plugins <dcm2niix2bids-plugin>`. Alternatively, if you need to use the very latest (development/unstable) version of the software, you can also install BIDScoin directly from the github source code repository, e.g. like this:
 
 .. code-block:: console
 
@@ -60,16 +64,18 @@ Run your pip install command as before with the additional ``--upgrade`` or ``--
 
 .. caution::
    - The bidsmaps are not guaranteed to be compatible between different BIDScoin versions
-   - After a successful BIDScoin installation or upgrade, it may be needed to (re)do any adjustments that were done on your `template bidsmap <./bidsmap_indepth.html#building-your-own-template-bidsmap>`__
+   - After a successful BIDScoin installation or upgrade, it may be needed to (re)do any adjustments that were done on your :ref:`template bidsmap <building-your-own-template-bidsmap>`
    - The code on GitHub does not always have a unique version number. Therefore, if you install the latest code from github, and then later re-install a newer BIDScoin with the same version number (e.g. the stable version from PyPi), then you need to actively delete your old user configuration. You can do this most easily by running ``bidscoin --reset``
+
+.. _dcm2niix-installation:
 
 Dcm2niix installation
 ---------------------
 
-The default 'dcm2niix2bids' plugin relies on an external application named `dcm2niix <https://www.nitrc.org/plugins/mwiki/index.php/dcm2nii:MainPage>`__ for converting DICOM and PAR/REC source data to NIfTI. To use the plugin you must pip-install dcm2niix when installing BIDScoin or install it yourself (e.g. when pip-installing dcm2niix does not work for your platform) as explained in the `dcm2niix installation instructions <https://github.com/rordenlab/dcm2niix#install>`__. When done, make sure that the dcm2niix executable is on your user or system path (Windows users can add the path permanently, e.g. by running: ``setx path "%path%;C:\Program Files\dcm2niix"``). Otherwise (for instance when you want to use the Linux module system or fixate the software version), make sure that the command to run the dcm2niix executable (exactly as if you would run it yourself in your command terminal) is set correctly in the `Options <options.html>`__ section in your bidsmap. This can be done in two ways:
+The default 'dcm2niix2bids' plugin relies on an external application named `dcm2niix <https://www.nitrc.org/plugins/mwiki/index.php/dcm2nii:MainPage>`__ for converting DICOM and PAR/REC source data to NIfTI. To use the plugin you must pip-install dcm2niix when installing BIDScoin or install it yourself (e.g. when pip-installing dcm2niix does not work for your platform) as explained in the `dcm2niix installation instructions <https://github.com/rordenlab/dcm2niix#install>`__. When done, make sure that the dcm2niix executable is on your user or system path (Windows users can add the path permanently, e.g. by running: ``setx path "%path%;C:\Program Files\dcm2niix"``). Otherwise (for instance when you want to use the Linux module system or fixate the software version), make sure that the command to run the dcm2niix executable (exactly as if you would run it yourself in your command terminal) is set correctly in the :doc:`Options <options>` section in your bidsmap. This can be done in two ways:
 
 1. Open your template bidsmap with a text editor and adjust the settings as needed. The default template bidsmap is located in your ``[home]/.bidscoin/[version]/templates`` folder (see the output of ``bidscoin -p`` for the fullpath location on your system).
-2. Go to the `Options <options.html>`__ tab the first time the BIDScoin GUI is launched and adjust the settings as needed. Then click the [Set as default] button to save the settings to your default template bidsmap.
+2. Go to the :doc:`Options <options>` tab the first time the BIDScoin GUI is launched and adjust the settings as needed. Then click the :guilabel:`Set as default` button to save the settings to your default template bidsmap.
 
 .. tip::
 
@@ -85,7 +91,9 @@ You can run the 'bidscoin' utility to test the installation of your BIDScoin ins
    $ bidscoin -t                        # Test with the default template bidsmap
    $ bidscoin -t my_template_bidsmap    # Test with your custom template bidsmap
 
-See also the `Troubleshooting guide <./troubleshooting.html#installation>`__ for more information on potential installation issues.
+See also the :ref:`Troubleshooting guide <troubleshooting-installation>` for more information on potential installation issues.
+
+.. _using-a-singularity-container:
 
 Using an Apptainer (Singularity) container
 ------------------------------------------

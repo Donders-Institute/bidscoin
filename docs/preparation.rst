@@ -1,13 +1,15 @@
 Data organization
 =================
 
+.. _supported-source-data-structures:
+
 Supported source data structures
 --------------------------------
 
 Out of the box, BIDScoin requires that the source data repository is organized according to a ``subject/[session]/data`` structure (the ``session`` subfolder is always optional). The ``data`` folder(s) can be structured in various ways (depending on the plugin and/or dataformat), as illustrated by in the sections below.
 
 .. note::
-   You can store your session data as zipped (``.zip``) or tarzipped (e.g. ``.tar.gz``) archive files. BIDScoin `workflow tools <./workflow.html>`__ will automatically unpack/unzip those archive files in a temporary folder and then process your session data from there. For flat/DICOMDIR data, BIDScoin tools (i.e. the bidsmapper and the bidscoiner) will automatically run `dicomsort <./utilities.html#dicomsort>`__ in a temporary folder to sort them in seriesfolders. Depending on the data and file system, repeatedly unzipping data in the workflow may come with a significant processing speed penalty. BIDScoin plugins will skip (Linux-style hidden) files and folders of which the name starts with a ``.`` (dot) character.
+   You can store your session data as zipped (``.zip``) or tarzipped (e.g. ``.tar.gz``) archive files. BIDScoin :doc:`workflow tools <workflow>` will automatically unpack/unzip those archive files in a temporary folder and then process your session data from there. For flat/DICOMDIR data, BIDScoin tools (i.e. the bidsmapper and the bidscoiner) will automatically run :ref:`dicomsort <dicomsort>` in a temporary folder to sort them in seriesfolders. Depending on the data and file system, repeatedly unzipping data in the workflow may come with a significant processing speed penalty. BIDScoin plugins will skip (Linux-style hidden) files and folders of which the name starts with a ``.`` (dot) character.
 
 1. A DICOM Series layout
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -72,7 +74,7 @@ The ``data`` folder contains a DICOMDIR file and multiple subfolders. A DICOMDIR
     |   [..]
     [..]
 
-  The above organization of one DICOMDIR file per subject or session is supported out of the box by the bidscoiner and bidsmapper. If you have a single multi-subject DICOMDIR file for your entire repository you can reorganize your data by running the `dicomsort <./utilities.html#dicomsort>`__ utility beforehand.
+  The above organization of one DICOMDIR file per subject or session is supported out of the box by the bidscoiner and bidsmapper. If you have a single multi-subject DICOMDIR file for your entire repository you can reorganize your data by running the :ref:`dicomsort <dicomsort>` utility beforehand.
 
 3. A flat DICOM layout
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -122,7 +124,7 @@ All SPAR(XML)/PAR/REC files of all the different Series are contained in the ``d
 
 5. Miscellaneous layouts
 ^^^^^^^^^^^^^^^^^^^^^^^^
-The above layouts are supported by the (default) `dcm2niix2bids <./plugins.html#dcm2niix2bids>`__ plugin. The other pre-installed plugins search the ``data`` folder recursively for source files. For instance, the nested mix of NIfTI and MRS source data in the example below can be converted to BIDS using the `nibabel2bids <plugins.html#nibabel2bids>`__ plugin in combination with the `spec2nii2bids <plugins.html#spec2nii2bids>`__ plugin (NB: example is with a non-default '' (empty) subject prefix)::
+The above layouts are supported by the (default) :ref:`dcm2niix2bids <dcm2niix2bids>` plugin. The other pre-installed plugins search the ``data`` folder recursively for source files. For instance, the nested mix of NIfTI and MRS source data in the example below can be converted to BIDS using the :ref:`nibabel2bids <nibabel2bids>` plugin in combination with the :ref:`spec2nii2bids <spec2nii2bids>` plugin (NB: example is with a non-default '' (empty) subject prefix)::
 
     sourcedata
     |-- 001

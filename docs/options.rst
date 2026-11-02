@@ -1,12 +1,12 @@
 Options
 =======
 
-BIDScoin has different options and settings (see below) that can be adjusted per dataset bidsmap or, when you want to customize the default, set as default in the `template bidsmap <./bidsmap_indepth.html>`__. There are separate settings for BIDScoin and for the individual plugins that can be edited by double clicking the corresponding fields. Installed plugins can be removed or added to extend BIDScoin's functionality.
+BIDScoin has different options and settings (see below) that can be adjusted per dataset bidsmap or, when you want to customize the default, set as default in the :doc:`template bidsmap <bidsmap_indepth>`. There are separate settings for BIDScoin and for the individual plugins that can be edited by double clicking the corresponding fields. Installed plugins can be removed or added to extend BIDScoin's functionality.
 
 .. figure:: ./_static/bidseditor_options.png
    :scale: 75%
 
-   The bidseditor options window with the different settings for BIDScoin and its plugins. The user can manage the plugins that will be used with the [Add] (as shown here) and [Remove] buttons, and save the current options to the template bidsmap by using the [Set as default] button.
+   The bidseditor options window with the different settings for BIDScoin and its plugins. The user can manage the plugins that will be used with the :guilabel:`Add` (as shown here) and :guilabel:`Remove` buttons, and save the current options to the template bidsmap by using the :guilabel:`Set as default` button.
 
 .. note::
    A few more adjustable global settings can be found in your ``[home]/.bidscoin'/[version]/'config.toml`` file (the original file will be automatically recreated from source when deleted)
@@ -27,12 +27,14 @@ These setting can be used by all the BIDScoin tools:
 - ``stripsuffix``: Strips off the suffix from bids-values (to reduce redundancy within filenames)
 - ``unzip``: Wildcard pattern to select tarball/zip-files in the source folders that need to be unzipped (in a tempdir) to expose the data. Use for instance '\*.tar.gz' if your source data looks like ``sub-01\01_MPRAGE\dcmfiles.tar.gz``, etc
 
-The core working of BIDScoin and its plugins can be tested by clicking the corresponding [Test] button and inspection of the terminal output.
+The core working of BIDScoin and its plugins can be tested by clicking the corresponding :guilabel:`Test` button and inspection of the terminal output.
+
+.. _dcm2niix2bids-plugin:
 
 dcm2niix2bids - plugin
 ----------------------
 
-The `dcm2niix2bids plugin <./plugins.html#dcm2niix2bids>`__ is a default plugin that converts DICOM and PAR/REC data to BIDS. It relies on `dcm2niix <https://github.com/rordenlab/dcm2niix>`__, for which you can set the following options:
+The :ref:`dcm2niix2bids plugin <dcm2niix2bids>` is a default plugin that converts DICOM and PAR/REC data to BIDS. It relies on `dcm2niix <https://github.com/rordenlab/dcm2niix>`__, for which you can set the following options:
 
 - ``command``: Command to run dcm2niix from the terminal, such as:
 
@@ -47,14 +49,16 @@ The `dcm2niix2bids plugin <./plugins.html#dcm2niix2bids>`__ is a default plugin 
 - ``fallback``: Appends unhandled dcm2niix suffixes to the `acq` label if 'y' (recommended, else the suffix data is discarded)
 
 .. tip::
-   - Use the [Set as default] button to put your custom dcm2niix command in your template bidsmap so that you don't have to adjust it anymore for every new study
+   - Use the :guilabel:`Set as default` button to put your custom dcm2niix command in your template bidsmap so that you don't have to adjust it anymore for every new study
    - SPM users may want to use '-z n', which produces unzipped NIfTI's
    - Install ``pigz`` to speed-up dm2niix (search the web for more help)
+
+.. _events2bids-plugin:
 
 events2bids - plugin
 --------------------
 
-The `events2bids plugin <./plugins.html#events2bids>`__ is a default plugin that converts NeuroBS Presentation log files to BIDS events tsv-files. The settings for this plugin are:
+The :ref:`events2bids plugin <events2bids>` is a default plugin that converts NeuroBS Presentation log files to BIDS events tsv-files. The settings for this plugin are:
 
 - ``table``: The `name of the Presentation table <https://www.neurobs.com/pres_docs/html/03_presentation/07_data_reporting/01_logfiles/index.html>`__ that is parsed to generate the output table, i.e. one out of "events", "stimulus", "video" or "survey". The "events" table has a standardized format and is therefore set as default.
 - ``extraInfo``: The number of standard attribute items in PsychoPy output data
@@ -63,7 +67,7 @@ The `events2bids plugin <./plugins.html#events2bids>`__ is a default plugin that
 spec2nii2bids - plugin
 ----------------------
 
-The `spec2nii2bids plugin <./plugins.html#spec2nii2bids>`__ is an optional bidscoiner plugin for spectroscopy data. It relies on `spec2nii <https://github.com/wtclarke/spec2nii>`__, for which you can set the following options:
+The :ref:`spec2nii2bids plugin <spec2nii2bids>` is an optional bidscoiner plugin for spectroscopy data. It relies on `spec2nii <https://github.com/wtclarke/spec2nii>`__, for which you can set the following options:
 
 - ``command``: Command to run spec2nii, such as ``spec2nii`` (see the dcm2niix plugin for more examples to set the path)
 - ``args``: Argument string that is passed as input to spec2nii to customize its behavior
@@ -73,7 +77,7 @@ The `spec2nii2bids plugin <./plugins.html#spec2nii2bids>`__ is an optional bidsc
 nibabel2bids - plugin
 ---------------------
 
-The `nibabel2bids plugin <./plugins.html#nibabel2bids>`__ is an optional bidscoiner plugin that converts the wide variety of `nibabel <https://nipy.org/nibabel>`__ datatypes to BIDS. The following options can be set:
+The :ref:`nibabel2bids plugin <nibabel2bids>` is an optional bidscoiner plugin that converts the wide variety of `nibabel <https://nipy.org/nibabel>`__ datatypes to BIDS. The following options can be set:
 
 - ``ext``: The (nibabel) file extension of the output data, i.e. ``.nii.gz`` or ``.nii``
 - ``meta``: The file extensions of the associated / equally named (meta)data source files that are copied over as BIDS (sidecar) files, such as ``['.json', '.tsv', '.tsv.gz', '.bval', '.bvec']``. You can use this to enrich json sidecar files or add data that is not supported by this plugin. For instance, in this way you can still convert a NIfTI dataset that was previously created with dcm2niix to BIDS. NB: Data entered in the meta table of the bidseditor GUI always has priority over data in source json files, which itself has priority over dcm2niix-generated json data.

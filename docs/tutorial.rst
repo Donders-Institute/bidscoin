@@ -14,7 +14,7 @@ The tutorial below was written with the DCCN user in mind that wants to convert 
 1. Setting up the environment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Depending on how BIDScoin was installed, you may have to set your Python environment settings before you can run BIDScoin commands from your command-line interface/shell. This is already done for you when you run a `BIDScoin play <./play.html>`__ instance in the cloud. In the DCCN, you can load a BIDScoin `environment module <https://modules.sourceforge.net/>`__ that manages the settings for you. External users may have to activate their `conda <https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#creating-an-environment-with-commands>`__ or `virtual environment <https://docs.python.org/3/tutorial/venv.html>`__.
+Depending on how BIDScoin was installed, you may have to set your Python environment settings before you can run BIDScoin commands from your command-line interface/shell. This is already done for you when you run a :doc:`BIDScoin play <play>` instance in the cloud. In the DCCN, you can load a BIDScoin `environment module <https://modules.sourceforge.net/>`__ that manages the settings for you. External users may have to activate their `conda <https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#creating-an-environment-with-commands>`__ or `virtual environment <https://docs.python.org/3/tutorial/venv.html>`__.
 
 .. code-block:: console
 
@@ -50,8 +50,8 @@ The new ``bidscointutorial`` folder contains a ``raw`` source-data folder and a 
 
 Let's begin with inspecting this new raw data collection:
 
-- Are the DICOM files for all the ``bids/sub-*`` folders organized in series-subfolders (e.g. ``sub-001/ses-01/003-T1MPRAGE/0001.dcm`` etc)? Use `dicomsort <./utilities.html#dicomsort>`__ if this is not the case (hint: it's not the case). A help text for all BIDScoin tools is available by running the tool with the ``-h`` or ``--help`` flag (e.g. ``dicomsort -h``)
-- Use the `rawmapper <./utilities.html#rawmapper>`__ command to print out the values of the "EchoTime", "PatientSex" and "AcquisitionDate" DICOM fields (see ``rawmapper -h``. Hint: use ``-f``) of the CMRR fMRI series in the ``raw`` folder (hint: also use ``-w``). You should find this result (NB: unfortunately in this tutorial sub-001 and sub-002 are identical phantoms)::
+- Are the DICOM files for all the ``bids/sub-*`` folders organized in series-subfolders (e.g. ``sub-001/ses-01/003-T1MPRAGE/0001.dcm`` etc)? Use :ref:`dicomsort <dicomsort>` if this is not the case (hint: it's not the case). A help text for all BIDScoin tools is available by running the tool with the ``-h`` or ``--help`` flag (e.g. ``dicomsort -h``)
+- Use the :ref:`rawmapper <rawmapper>` command to print out the values of the "EchoTime", "PatientSex" and "AcquisitionDate" DICOM fields (see ``rawmapper -h``. Hint: use ``-f``) of the CMRR fMRI series in the ``raw`` folder (hint: also use ``-w``). You should find this result (NB: unfortunately in this tutorial sub-001 and sub-002 are identical phantoms)::
 
    subid    sesid   seriesname                        EchoTime  PatientSex  AcquisitionDate
    sub-001  ses-01  047-cmrr_2p4iso_mb8_TR0700_SBRef  39        O           20200428
@@ -60,7 +60,7 @@ Let's begin with inspecting this new raw data collection:
 3. BIDS mapping
 ~~~~~~~~~~~~~~~
 
-Now we can make a dataset bidsmap, i.e. the mapping from DICOM source-files to BIDS target-files. To that end, scan all folders in the raw data collection by running the `bidsmapper <./workflow.html#step-1a-running-the-bidsmapper>`__ command:
+Now we can make a dataset bidsmap, i.e. the mapping from DICOM source-files to BIDS target-files. To that end, scan all folders in the raw data collection by running the :ref:`bidsmapper <step-1a-running-the-bidsmapper>` command:
 
 .. code-block:: console
 
@@ -71,13 +71,13 @@ Mapping DICOM data
 
 In the first tab of the bidseditor window that now opened, you see a participant table (top) and a samples table with a list of DICOM run-items being mapped to BIDS (bottom). Edit these tables as follows:
 
-- By default, the participant label is parsed from the filepath with a regular expression pattern that extracts the substring between ``/raw/sub-`` and the first ``/`` character. Change the pattern to extract the substring between ``/raw/s`` and the first ``/`` character. Can you understand why the subject label is now ``sub-ub001`` instead of ``sub-001`` (if not, ask it to your favorite AI-assistant)? Go back to the original settings by clicking the reset button.
+- By default, the participant label is parsed from the filepath with a regular expression pattern that extracts the substring between ``/raw/sub-`` and the first ``/`` character. Change the pattern to extract the substring between ``/raw/s`` and the first ``/`` character. Can you understand why the subject label is now ``sub-ub001`` instead of ``sub-001`` (if not, ask it to your favorite AI-assistant)? Go back to the original settings by clicking the :guilabel:`Reset` button.
 - We only have one session per subject, so in the main GUI that appears (when all raw data has been scanned), remove the ``session_id`` label. Note how the output names simplify, omitting the session subfolders and labels.
-- Edit the "anat" sample and change the datatype to ``extra_data``. Hoover with your mouse over the orange filename to see what it means. No change the datatype to exclude the data to see what happens. Go back to the original settings by clicking the reset button. Now make the name of the T1 scan more user friendly, e.g. by naming the acquisition label simply ``acq-mprage``. Click OK to approve your edits and to go back to the main window.
+- Edit the "anat" sample and change the datatype to ``extra_data``. Hoover with your mouse over the orange filename to see what it means. No change the datatype to exclude the data to see what happens. Go back to the original settings by clicking the :guilabel:`Reset` button. Now make the name of the T1 scan more user friendly, e.g. by naming the acquisition label simply ``acq-mprage``. Click :guilabel:`OK` to approve your edits and to go back to the main window.
 - Next, edit the task and acquisition labels of the functional scans into something more readable, e.g. ``task-reward`` for the ``mb8`` scans and ``task-stop`` for the ``mb3me3`` scans. For the "reward" runs, add a tag of choice (e.g. "fmap1" or "fmap_reward") to the ``B0FieldSource`` field in the ``meta`` table. Likewise, add another tag to the "stop" runs (e.g. "fmap2" or "fmap_stop"). You also don't need the ``dir`` entity in the filenames, so remove these label values (and note how they disappear from the filename).
-- Make the field map scans more user friendly, e.g. by simplifying the acquisition labels to ``acq-2p4iso`` and ``acq-2p5iso``. In both "2p4iso" fieldmap scans (magnitude and phasediff), add the same tag you used for the "reward" runs" to the ``B0FieldIdentifier`` field. If you like, you can also add a search pattern to the ``IntendedFor`` field such that it will select your ``reward`` runs (see the `field map notes <./bidsmap_features.html#field-maps>`__ for more details). Do the same for the "2p5iso" fieldmap scans, using the tag for the "stop" runs.
+- Make the field map scans more user friendly, e.g. by simplifying the acquisition labels to ``acq-2p4iso`` and ``acq-2p5iso``. In both "2p4iso" fieldmap scans (magnitude and phasediff), add the same tag you used for the "reward" runs" to the ``B0FieldIdentifier`` field. If you like, you can also add a search pattern to the ``IntendedFor`` field such that it will select your ``reward`` runs (see the :ref:`field map notes <field-maps>` for more details). Do the same for the "2p5iso" fieldmap scans, using the tag for the "stop" runs.
 - Go back to the main window and check your edits by selecting all four "reward" func- and fmap-scans (use control-or shift-click). Click with the right mouse button on a selected scan and choose ``Compare`` from the context menu that popped up. Are all your tags consistent?
-- When all done, go to the ``Options`` tab and change the ``dcm2niix`` settings to get non-zipped NIfTI output data (i.e. ``*.nii`` instead of ``*.nii.gz``, see "dcm2niix -h" for help). Test the tool to see if it can run and, as a final step, save your bidsmap and close the editor. You can always go back later to change any of your edits by running the `bidseditor <./workflow.html#step-1b-running-the-bidseditor>`__ command-line tool directly. Try that.
+- When all done, go to the ``Options`` tab and change the ``dcm2niix`` settings to get non-zipped NIfTI output data (i.e. ``*.nii`` instead of ``*.nii.gz``, see "dcm2niix -h" for help). Test the tool to see if it can run and, as a final step, save your bidsmap and close the editor. You can always go back later to change any of your edits by running the :ref:`bidseditor <step-1b-running-the-bidseditor>` command-line tool directly. Try that.
 
 Mapping Presentation log data
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -87,8 +87,8 @@ In the second tab of the bidseditor window, you see a similar participant table 
 .. dropdown:: Otherwise, click on the Presentation tab and continue as follows:
 
    - In the samples table you can see a "Flanker" run-item. Open it and change the data type to ``func``. In the meta table, write something meaningful in the ``TaskName`` field.
-   - Click on the ``Edit`` button to tweak the events output data. You now get to see parsed input data on the left. Click on the ``Source`` button to inspect the raw text file. Scroll down and note that there are two tables in there -- the first one, which is the "events" table, is used as input (see the plugin `Options <./options.html#events2bids-plugin>`__). Close the inspection window.
-   - In the middle panel, remove the ``trial_nr`` output column. Note that the column disappeared from the ``Events data`` table on the right. Click on the ``Reset`` button to undo any edits.
+   - Click on the :guilabel:`Edit` button to tweak the events output data. You now get to see parsed input data on the left. Click on the :guilabel:`Source` button to inspect the raw text file. Scroll down and note that there are two tables in there -- the first one, which is the "events" table, is used as input (see the plugin :ref:`Options <events2bids-plugin>`). Close the inspection window.
+   - In the middle panel, remove the ``trial_nr`` output column. Note that the column disappeared from the ``Events data`` table on the right. Click on the :guilabel:`Reset` button to undo any edits.
    - In ``Rows`` table of the middle panel, change the row condition ``Event_Type`` to include only "Picture" and "Response" rows, i.e. filter out the "Pulses": ``{'Event Type': '.*'}`` -> ``{'Event Type': 'Picture|Response'}``.
    - Add a new output column named "condition" that is "congruent" for the ``con_left`` and ``con_right`` input codes, and "incongruent" for the ``inc_left`` and ``inc_right`` input codes. To do so, in the bottom empty condition field, enter: ``{'Code': 'con.*'}`` and in the output field next to that enter: ``{'condition': 'congruent'}``. Note how a new output column has appeared. Now add the incongruent condition to the same new output column, i.e. enter ``{'Code': 'inc.*'}`` and ``{'condition': 'incongruent'}``.
    - In the timing table, set the clock to zero at the first scanner pulse, i.e. in the "start" field, change the value ``{'Code': 10}`` to ``{'Event Type': 'Pulse'}``. Did anything change in the output table? Why not? What if you change the value to ``{'Event Type': 'Response'}``?
@@ -96,7 +96,7 @@ In the second tab of the bidseditor window, you see a similar participant table 
 4. BIDS coining
 ~~~~~~~~~~~~~~~
 
-The next step—converting the source data into a BIDS collection—is straightforward and can be repeated whenever new data arrives. To do this, simply run the `bidscoiner <./workflow.html#step-2-running-the-bidscoiner>`__ command-line tool:
+The next step—converting the source data into a BIDS collection—is straightforward and can be repeated whenever new data arrives. To do this, simply run the :ref:`bidscoiner <step-2-running-the-bidscoiner>` command-line tool:
 
 .. code-block:: console
 
@@ -111,9 +111,9 @@ The next step—converting the source data into a BIDS collection—is straightf
 
 Now that you have converted the data to BIDS, you still need to do work to make it fully ready for data analysis and sharing. For instance:
 
-- Combine the echos using the `echocombine <./bidsapps.html#multi-echo-combination>`__ tool (see ``echocombine --help`` examples), such that the echo-combined image is saved in the same func folder. Open the ``.bidsignore`` file in the bids directory and add a ``func/*_echo-*`` line. The individual echos will now be ignored by BIDS-apps that use func data.
-- Deface the anatomical scans of ``sub-001`` using the `deface <./bidsapps.html#defacing>`__ tool (see ``deface --help``)). This will take a while, but will obviously not work well for our phantom dataset. Therefore store the 'defaced' output in the ``derivatives`` folder (instead of e.g. overwriting the existing images).
-- Generate a QC report of the anatomical scans using the `slicereport <./bidsapps.html#quality-control>`__ tool (see ``slicereport -h``) and open the ``bids/derivatives/slicereport/index.html`` file in your browser.
+- Combine the echos using the :ref:`echocombine <multi-echo-combination>` tool (see ``echocombine --help`` examples), such that the echo-combined image is saved in the same func folder. Open the ``.bidsignore`` file in the bids directory and add a ``func/*_echo-*`` line. The individual echos will now be ignored by BIDS-apps that use func data.
+- Deface the anatomical scans of ``sub-001`` using the :ref:`deface <defacing>` tool (see ``deface --help``)). This will take a while, but will obviously not work well for our phantom dataset. Therefore store the 'defaced' output in the ``derivatives`` folder (instead of e.g. overwriting the existing images).
+- Generate a QC report of the anatomical scans using the :ref:`slicereport <quality-control>` tool (see ``slicereport -h``) and open the ``bids/derivatives/slicereport/index.html`` file in your browser.
 - Inspect the ``bids/participants.tsv`` file and decide if it is OK.
 - Update the ``dataset_description.json`` and ``README`` files in your ``bids`` folder
 - As a final step, run the `bids-validator <https://bids-standard.github.io/bids-validator/>`__ on your ``bidscointutorial/bids`` folder. Are you completely ready now to share this dataset?

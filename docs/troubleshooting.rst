@@ -1,17 +1,19 @@
 Troubleshooting
 ===============
 
+.. _troubleshooting-installation:
+
 Installation
 ------------
 When encountering execution errors it is helpful to know whether your BIDScoin installation is working correctly. An easy way to test the working of its various components is to run ``bidscoin -t`` in your terminal. Some commonly reported issues are:
 
 The "dcm2niix" command is not recognized
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-This is an `installation <./installation.html#dcm2niix-installation>`__ problem and means that bidscoin can't find your dcm2niix executable (just carefully follow the installation instructions)
+This is an :ref:`installation <dcm2niix-installation>` problem and means that bidscoin can't find your dcm2niix executable (just carefully follow the installation instructions)
 
 Could not load the Qt platform plugin "xcb"
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-This error message may occur on certain Linux platforms when opening the bidseditor. This is an `installation <./installation.html#bidscoin-installation>`__ issue that may occur if you have installed the ``+qt5`` build of BIDScoin (e.g. because your system does not support Qt6). Sometimes this error can be solved by downgrading your PyQt5 library, e.g. by running ``pip install --upgrade pyqt5==5.14`` in your terminal environment. Another solution might be to use your Linux package manager to install PyQt5, e.g. like this: ``apt install python3-pyqt5 python3-pyqt5.qtx11extras``
+This error message may occur on certain Linux platforms when opening the bidseditor. This is an :ref:`installation <bidscoin-installation>` issue that may occur if you have installed the ``+qt5`` build of BIDScoin (e.g. because your system does not support Qt6). Sometimes this error can be solved by downgrading your PyQt5 library, e.g. by running ``pip install --upgrade pyqt5==5.14`` in your terminal environment. Another solution might be to use your Linux package manager to install PyQt5, e.g. like this: ``apt install python3-pyqt5 python3-pyqt5.qtx11extras``
 
 ImportError: libEGL.so.1: cannot open shared object file: No such file or directory
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -23,11 +25,11 @@ This may error message may be reported on Linux systems that do not support Qt6 
    sudo apt install qt6-base-dev     # If the above package cannot be located
    sudo apt install python3-pyqt6    # If the above commands do not solve the issue
 
-An alternative solution may be to install the ``+qt5`` build of BIDScoin (see `installation <./installation.html#bidscoin-installation>`__)
+An alternative solution may be to install the ``+qt5`` build of BIDScoin (see :ref:`installation <bidscoin-installation>`)
 
 My Apptainer/Singularity container fails
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-When running apptainer/singularity on on systems with an older Linux kernel (e.g. older than 3.15) you may get errors such as ``ImportError: libQt5Core.so.5: cannot open shared object file: No such file or directory``. A working fix may be to add the following line at the end of ``%post`` section of  the `singularity.def <./installation.html#using-a-singularity-container>`__ file.
+When running apptainer/singularity on on systems with an older Linux kernel (e.g. older than 3.15) you may get errors such as ``ImportError: libQt5Core.so.5: cannot open shared object file: No such file or directory``. A working fix may be to add the following line at the end of ``%post`` section of  the :ref:`singularity.def <using-a-singularity-container>` file.
 
 .. code-block:: console
 
@@ -45,7 +47,7 @@ The first step in workflow troubleshooting is to look at the warnings and messag
 
 My bidsmap is empty
 ^^^^^^^^^^^^^^^^^^^
-After running the bidsmapper, the bidseditor shows an empty bidsmap (i.e no data samples). The most likely cause is that the structure of your raw data repository is not understood by BIDScoin (see `data preparation <./preparation.html>`__ for more info). Another likely cause is that the sub-/ses- prefixes need to be adjusted to your folder names (e.g. when your ). Install and/or add the plugin.
+After running the bidsmapper, the bidseditor shows an empty bidsmap (i.e no data samples). The most likely cause is that the structure of your raw data repository is not understood by BIDScoin (see :doc:`data preparation <preparation>` for more info). Another likely cause is that the sub-/ses- prefixes need to be adjusted to your folder names (e.g. when your ). Install and/or add the plugin.
 
 My bidsmap list is much longer than the number of scan types
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -53,7 +55,7 @@ Normally the list of items in the bidsmap is a shortlist that represents the dif
 
 I have duplicate run-items in my bidsmap
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Exact duplicates should not exist, i.e. there is probably a small difference in the properties or attributes that identify your run-items. To investigate this, you can compare these run-items by selecting their BIDS output names (use shift-/control-click), then right-click them and choose ``compare`` from the context menu (see `here <./screenshots.html>`__ for an example)
+Exact duplicates should not exist, i.e. there is probably a small difference in the properties or attributes that identify your run-items. To investigate this, you can compare these run-items by selecting their BIDS output names (use shift-/control-click), then right-click them and choose ``compare`` from the context menu (see :doc:`here <screenshots>` for an example)
 
 My subject/session labels are wrong
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -128,7 +130,9 @@ You can simply use the ``bidseditor`` to make changes to your bidsmap, delete al
 
 I have set ``anon: n``, but I still get rounded "PatientAge" numbers
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-In DICOM, ``PatientAge`` can be stored in `days, weeks, months or years <https://dicom.nema.org/dicom/2013/output/chtml/part05/sect_6.2.html>`__. So probably your ``PatientAge`` data was stored in years. To get a decimal age data, you can use the custom ``PatientAgeDerived`` tag from the `dcm2niix2bids plugin <./plugins.html#dcm2niix2bids>`__.
+In DICOM, ``PatientAge`` can be stored in `days, weeks, months or years <https://dicom.nema.org/dicom/2013/output/chtml/part05/sect_6.2.html>`__. So probably your ``PatientAge`` data was stored in years. To get a decimal age data, you can use the custom ``PatientAgeDerived`` tag from the :ref:`dcm2niix2bids plugin <dcm2niix2bids>`.
+
+.. _irregular-data-acquisition:
 
 Irregular data acquisition
 --------------------------
@@ -139,7 +143,7 @@ BIDScoin plugins will skip (Linux-style hidden) files and folders of which the n
 
 The data of some subjects need to be treated (mapped) differently
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Sometimes you may have irregularities in your data that make that you would like make exceptions for run-items of certain subjects. There are different ways to do this but most likely the best way to do this is to add a json sidecar file to the source data of those run-items. In the json sidecar file you can store an attribute key-value pair to `overrule or extend the original attribute value of the source data <./bidsmap_indepth.html#run-items>`__. For instance, if your fMRI run was acquired with the wrong task presentation, e.g. ``task2`` instead of ``task1``, you can add ``SeriesDescription: task2`` to the sidecar file to overrule ``SeriesDescription: task1`` in the DICOM header (to make a more specific exception that shows up as a new run-item in the bidsmap you can change it to e.g. ``task1_exception``).
+Sometimes you may have irregularities in your data that make that you would like make exceptions for run-items of certain subjects. There are different ways to do this but most likely the best way to do this is to add a json sidecar file to the source data of those run-items. In the json sidecar file you can store an attribute key-value pair to :ref:`overrule or extend the original attribute value of the source data <run-items>`. For instance, if your fMRI run was acquired with the wrong task presentation, e.g. ``task2`` instead of ``task1``, you can add ``SeriesDescription: task2`` to the sidecar file to overrule ``SeriesDescription: task1`` in the DICOM header (to make a more specific exception that shows up as a new run-item in the bidsmap you can change it to e.g. ``task1_exception``).
 
 An alternative way to make exceptions is to manually insert run-items using the ``Add`` context menu-item in the main window of the bidseditor (right-click on the selected BIDS output names). After you selected the irregular source data file(s) (NB: always select the first file in the source folder) you can then set the data type and BIDS entities just for these data sources. The way this works is that, as opposed to regular run-items, the ``filepath`` and ``filename`` properties are explicitly specified (so they do not match with other data sources; surely you can still edit them and add e.g. regular expression patterns to tweak your results). You can see the explicit values in the properties table in the screenshot below, and when you edit the added run-items. Finally, the added run-items are put at the front of the lists, so they get (run-item matching) priority when mapping your source data to BIDS.
 
@@ -149,7 +153,7 @@ An alternative way to make exceptions is to manually insert run-items using the 
 
 I have duplicated field maps because of an interrupted session
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-It may happen that due to irregularities during data acquisition you had to reacquire your field-map for part of your data. In that case the ``IntendedFor`` and ``B0FieldIdentifier`` metadata become ambiguous. To handle this situation, you can use json sidecar files to extend the source attributes (see the section above) or use the limited ``IntendedFor`` search as described `here <./bidsmap_indepth.html#run-items>`__ and `here <https://github.com/Donders-Institute/bidscoin/issues/123>`__.
+It may happen that due to irregularities during data acquisition you had to reacquire your field-map for part of your data. In that case the ``IntendedFor`` and ``B0FieldIdentifier`` metadata become ambiguous. To handle this situation, you can use json sidecar files to extend the source attributes (see the section above) or use the limited ``IntendedFor`` search as described :ref:`here <run-items>` and `here <https://github.com/Donders-Institute/bidscoin/issues/123>`__.
 
 More help
 ---------

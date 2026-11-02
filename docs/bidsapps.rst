@@ -18,7 +18,7 @@ See the `installation instructions <https://bidscoin.readthedocs.io/en/stable/in
 
 Metadata editing
 ----------------
-If you have a previously converted BIDS data repository and you would like to retrospectively change or replace one or more metadata fields in the json sidecar files you can use ``fixmeta``. Fixmeta is more powerful than conventional find-and-replace tools in that fixmeta can leverage BIDScoin's `special bidsmap features <./bidsmap_features.html>`__::
+If you have a previously converted BIDS data repository and you would like to retrospectively change or replace one or more metadata fields in the json sidecar files you can use ``fixmeta``. Fixmeta is more powerful than conventional find-and-replace tools in that fixmeta can leverage BIDScoin's :doc:`special bidsmap features <bidsmap_features>`::
 
     usage: fixmeta [-h] [-p LABEL [LABEL ...]] [-b NAME] bidsfolder pattern metadata
 
@@ -50,6 +50,8 @@ If you have a previously converted BIDS data repository and you would like to re
       fixmeta myproject/bids func/*task-reward1* '{"TaskName": "Monetary reward paradigm 1"}'
       fixmeta myproject/bids *acq-reward1* '{"B0FieldIdentifier": ["<<", "_", ">>", ""], "B0FieldSource": ["<<", "_", ">>", ""]}'
       fixmeta myproject/bids fmap/*run-2* '{"IntendedFor": "<<task/*run-2*_bold*>>"}' -p 001 003
+
+.. _multi-echo-combination:
 
 Multi-echo combination
 ----------------------
@@ -97,6 +99,8 @@ Before sharing or pre-processing their images, you may want to combine the separ
       echocombine myproject/bids func/*task-*echo-1* -o func
       echocombine myproject/bids func/*task-*echo-1* -o derivatives -w 13 26 39 52
       echocombine myproject/bids func/*task-*echo-1* -a PAID
+
+.. _defacing:
 
 Defacing
 --------
@@ -152,7 +156,7 @@ Before sharing or pre-processing your data, you may want to deface your anatomic
 Multi-echo defacing
 -------------------
 
-This utility is very similar to the `deface <#defacing>`__ utility above, except that it can handle multi-echo data::
+This utility is very similar to the :ref:`deface <defacing>` utility above, except that it can handle multi-echo data::
 
     usage: medeface [-h] [-m PATTERN] [-p LABEL [LABEL ...]] [-o DESTINATION] [-c [SPECS]] [-a DICT] [-f]
                     bidsfolder pattern
@@ -262,6 +266,8 @@ The ``skullstrip``-tool is a wrapper around the synthstrip tool that writes BIDS
       skullstrip myproject/bids anat/*_T1w* -p 001 003 -a " --no-csf"
       skullstrip myproject/bids fmap/*_magnitude1* -m fmap/*_phasediff* -o extra_data fmap
       skullstrip myproject/bids fmap/*_acq-mylabel*_magnitude1* -m fmap/*_acq-mylabel_* -o fmap
+
+.. _quality-control:
 
 Quality control
 ---------------

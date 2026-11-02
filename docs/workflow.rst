@@ -1,7 +1,7 @@
 The BIDScoin workflow
 =====================
 
-With a sufficiently `organized source data folder <./preparation.html>`__, the data conversion to BIDS can be performed by running the `(1a) <#step-1a-running-the-bidsmapper>`__ the bidsmapper, `(1b) <#step-1b-running-the-bidseditor>`__ the bidseditor and `(2) <#step-2-running-the-bidscoiner>`__ the bidscoiner command-line tools. The bidsmapper uses a so-called template bidsmap to automatically build up a list of the different data types in your dataset (i.e. to do data discovery), and to make educated guesses of how exactly they should be converted ("coined") to BIDS. This provisional information is stored in what is called a dataset bidsmap. The bidseditor reads the dataset bidsmap and presents a GUI to the user to make corrections or to add information that is otherwise not available. Finally, the bidscoiner uses the settings and mappings of the dataset bidsmap to fully automatically perform the actual conversion of the source data to BIDS.
+With a sufficiently :doc:`organized source data folder <preparation>`, the data conversion to BIDS can be performed by running the :ref:`(1a) <step-1a-running-the-bidsmapper>` the bidsmapper, :ref:`(1b) <step-1b-running-the-bidseditor>` the bidseditor and :ref:`(2) <step-2-running-the-bidscoiner>` the bidscoiner command-line tools. The bidsmapper uses a so-called template bidsmap to automatically build up a list of the different data types in your dataset (i.e. to do data discovery), and to make educated guesses of how exactly they should be converted ("coined") to BIDS. This provisional information is stored in what is called a dataset bidsmap. The bidseditor reads the dataset bidsmap and presents a GUI to the user to make corrections or to add information that is otherwise not available. Finally, the bidscoiner uses the settings and mappings of the dataset bidsmap to fully automatically perform the actual conversion of the source data to BIDS.
 
 .. figure:: ./_static/bidsmap_flow.png
 
@@ -22,6 +22,8 @@ If you add new subjects all you need to do is re-run the bidscoiner -- unless th
 
 .. tip::
    If you don't know what shell command to use or what to do, run the ``bidscoin`` command to give you a workflow overview
+
+.. _step-1a-running-the-bidsmapper:
 
 Step 1a: Running the bidsmapper
 -------------------------------
@@ -98,10 +100,12 @@ Here is how to run the bidsmapper command:
           bidsmapper myproject/raw myproject/bids -n patient- -m '*' # Handles DICOMDIR datasets
           bidsmapper myproject/raw myproject/bids -u '*.tar.gz'      # Unzip tarball source files
 
-After the source data has been scanned, the bidsmapper will automatically launch `step 1b <#step-1b-running-the-bidseditor>`__ to let the user check and edit the automatically generated dataset bidsmap. For a fully automated workflow users can skip this interactive step using the ``-i`` option (see above).
+After the source data has been scanned, the bidsmapper will automatically launch :ref:`step 1b <step-1b-running-the-bidseditor>` to let the user check and edit the automatically generated dataset bidsmap. For a fully automated workflow users can skip this interactive step using the ``-i`` option (see above).
 
 .. tip::
-   The default template bidsmap (``-t bidsmap_dccn``) is customized for acquisitions at the DCCN. If this bidsmap is not working well for you, consider `adapting it to your needs <./bidsmap_indepth.html#building-your-own-template-bidsmap>`__ so that the bidsmapper can recognize more of your scans and automatically map them to BIDS the way you prefer.
+   The default template bidsmap (``-t bidsmap_dccn``) is customized for acquisitions at the DCCN. If this bidsmap is not working well for you, consider :ref:`adapting it to your needs <building-your-own-template-bidsmap>` so that the bidsmapper can recognize more of your scans and automatically map them to BIDS the way you prefer.
+
+.. _step-1b-running-the-bidseditor:
 
 Step 1b: Running the bidseditor
 -------------------------------
@@ -146,38 +150,40 @@ Main window
 
 As shown below, the main window of the bidseditor opens with separate tabs for every data format present in the bidsmap (here ``DICOM mappings`` and ``PAR mappings``). The tabs always consist of a ``Participant data`` table and a ``Representative samples`` table:
 
-* The **participant table** specifies how to populate the `participants.tsv <https://bids-specification.readthedocs.io/en/stable/modality-agnostic-files.html#participants-file>`__ file and its json sidecar-file. In the (default) DCCN template bidsmap, the participant table contains the ``participant_id`` and ``session_id`` keys, with their `dynamic <./bidsmap_features.html#dynamic-values>`__ ``<<filepath:regex>>`` values for extracting the subject/session labels from the path of the source data. You should edit these value if your file paths have a different format, or if your subject and session labels are stored in a different way, e.g. use ``<<PatientName>>`` if you have DICOM data that uses this field. Clear the ``session`` label field if you have data with only one session. This will remove the optional session label from the table and BIDS output names. The remaining rows are used to populate the ``participants.tsv`` file. To delete rows remove the value in the first column, to add a row, enter values in the empty bottom row. Append a special ``<<session_id>>`` tag to a key if its value changes between sessions (e.g. ``age`` in longitudinal studies) -- this tag will be supplanted with the extracted ``session_id`` label during bidscoiner runtime.
+* The **participant table** specifies how to populate the `participants.tsv <https://bids-specification.readthedocs.io/en/stable/modality-agnostic-files.html#participants-file>`__ file and its json sidecar-file. In the (default) DCCN template bidsmap, the participant table contains the ``participant_id`` and ``session_id`` keys, with their :ref:`dynamic <dynamic-values>` ``<<filepath:regex>>`` values for extracting the subject/session labels from the path of the source data. You should edit these value if your file paths have a different format, or if your subject and session labels are stored in a different way, e.g. use ``<<PatientName>>`` if you have DICOM data that uses this field. Clear the ``session`` label field if you have data with only one session. This will remove the optional session label from the table and BIDS output names. The remaining rows are used to populate the ``participants.tsv`` file. To delete rows remove the value in the first column, to add a row, enter values in the empty bottom row. Append a special ``<<session_id>>`` tag to a key if its value changes between sessions (e.g. ``age`` in longitudinal studies) -- this tag will be supplanted with the extracted ``session_id`` label during bidscoiner runtime.
 
 * The **samples table** shows a list of input files (left side) that uniquely represent all the different data types in the sourcedata repository, as well as their ``BIDS output`` names (right side). The BIDS output names are shown in red if they are not BIDS compliant, crossed-out gray when the runs will be ignored/skipped in the conversion to BIDS, otherwise it is colored green.
 
 .. figure:: ./_static/bidseditor_main.png
 
-   The main window with a ``DICOM mappings`` tab, a ``Presentation mappings`` tab, an ``Options`` tab and a ``Data browser`` tab. The selected ``DICOM mappings`` tab shows an overview of how DICOM source data types (left) are mapped to BIDS output data (right). Note the use of colors of the output names and the associated pop-up help window that emerges when hoovering the mouse. The BIDScoin settings used for this dataset can be adjusted in the `Options <./options.html>`__ tab and the ``Data browser`` tab can be used to inspect the source data structure.
+   The main window with a ``DICOM mappings`` tab, a ``Presentation mappings`` tab, an ``Options`` tab and a ``Data browser`` tab. The selected ``DICOM mappings`` tab shows an overview of how DICOM source data types (left) are mapped to BIDS output data (right). Note the use of colors of the output names and the associated pop-up help window that emerges when hoovering the mouse. The BIDScoin settings used for this dataset can be adjusted in the :doc:`Options <options>` tab and the ``Data browser`` tab can be used to inspect the source data structure.
 
 .. tip::
    If your participant_id/session_id filepath regular expression fails to parse the subject or session label, try prepending (a part of) the sourcefolder path, e.g. if your data is in ``/project/sourcedata/s001/..`` and your subject prefix is ``s``, try ``<<filepath:/sourcedata/s(.*?)/>>`` for extracting the ``001`` subject label. This is especially important if your subject folders have no or a very short prefix.
 
 .. tip::
-   You can compare, edit or add multiple run-items by selecting and right-clicking BIDS output names (use shift-/control-click to select multiple run-items). Unlike regular run-items, added run-items are specific to single data sources and can be used to handle data acquisition exceptions (see the `troubleshooting <./troubleshooting.html#irregular-data-acquisition>`__ guide for more info)
+   You can compare, edit or add multiple run-items by selecting and right-clicking BIDS output names (use shift-/control-click to select multiple run-items). Unlike regular run-items, added run-items are specific to single data sources and can be used to handle data acquisition exceptions (see the :ref:`troubleshooting <irregular-data-acquisition>` guide for more info)
 
 Edit window
 ^^^^^^^^^^^
 
-In the main window, you can double-click the BIDS output name of a data sample or click the [Edit] button next to it (NB: the ``*`` in this button indicates that attention is required) to open a new window, as shown below. In this new window, the full bids-mapping info of the clicked data-sample (AKA run-item) is shown, with the filesystem ``Properties`` and file ``Attributes`` input on the left, and, most importantly, the associated BIDS ``Data type``, ``Filename`` and ``Metadata`` output on the right.
+In the main window, you can double-click the BIDS output name of a data sample or click the :guilabel:`Edit` button next to it (NB: the ``*`` in this button indicates that attention is required) to open a new window, as shown below. In this new window, the full bids-mapping info of the clicked data-sample (AKA run-item) is shown, with the filesystem ``Properties`` and file ``Attributes`` input on the left, and, most importantly, the associated BIDS ``Data type``, ``Filename`` and ``Metadata`` output on the right.
 
-Editing the properties and attributes is usually not necessary and considered advanced usage, so you can **focus on the BIDS output tables** on the right. You should first make sure the BIDS ``Data type`` (drop down menu) and its ``suffix`` label (drop down menu) are set correctly, and then you should edit the (automatically generated) BIDS values that you think are not optimal or incorrect (double-click the cell). Each time an item is edited, a new ``Data filename`` preview is shown (green or red text indicates that the name is BIDS compliant or not). If you have a single run, then you can delete the run-index, else it will be automatically incremented (see `here <./bidsmap_features.html#run-index>`__ for more explanation). In the ``Metadata`` table (see the figure below) you can enter key-value pairs that you like to be stored as BIDS metadata in the json sidecar file. Right-clicking the meta table allows you to import metadata from JSON/YAML/CSV/TSV files on disk. If you are editing a field map, then see the `bidsmap explained <./bidsmap_features.html#fieldmaps>`__ field map sections for more information.
+Editing the properties and attributes is usually not necessary and considered advanced usage, so you can **focus on the BIDS output tables** on the right. You should first make sure the BIDS ``Data type`` (drop down menu) and its ``suffix`` label (drop down menu) are set correctly, and then you should edit the (automatically generated) BIDS values that you think are not optimal or incorrect (double-click the cell). Each time an item is edited, a new ``Data filename`` preview is shown (green or red text indicates that the name is BIDS compliant or not). If you have a single run, then you can delete the run-index, else it will be automatically incremented (see :ref:`here <run-index>` for more explanation). In the ``Metadata`` table (see the figure below) you can enter key-value pairs that you like to be stored as BIDS metadata in the json sidecar file. Right-clicking the meta table allows you to import metadata from JSON/YAML/CSV/TSV files on disk. If you are editing a field map, then see the :ref:`bidsmap explained <fieldmaps>` field map sections for more information.
 
-If the preview of the BIDS filename and metadata  look correct, click the [OK] button to save it. All data of this type is now going to be converted in the same way.
+If the preview of the BIDS filename and metadata  look correct, click the :guilabel:`OK` button to save it. All data of this type is now going to be converted in the same way.
 
 .. figure:: ./_static/bidseditor_edit.png
 
    The edit window for customizing a bidsmap run item, featuring the DICOM attributes mapped onto BIDS values and (dynamic) metadata values (e.g. ``Comments``). BIDS values that are restricted to a limited set are presented with a drop-down menu.
 
-Finally, if all BIDS output names in the main window look correct, click the [Save] button and proceed to step 2 by running the bidscoiner tool. Keep in mind that re-running bidsmapper or bidseditor is always safe, as these tools simply reuse the existing bidsmap file without modifying or deleting any other files on disk.
+Finally, if all BIDS output names in the main window look correct, click the :guilabel:`Save` button and proceed to step 2 by running the bidscoiner tool. Keep in mind that re-running bidsmapper or bidseditor is always safe, as these tools simply reuse the existing bidsmap file without modifying or deleting any other files on disk.
+
+.. _stimulus-events:
 
 Stimulus events
 ```````````````
-If your dataset contain behavioural/stimulus presentation logfiles and you are using e.g. the `events2bids <./plugins.html#events2bids-a-plugin-for-stimulus-presentation-log-data>`__ plugin to convert them to `BIDS events <https://bids-specification.readthedocs.io/en/stable/modality-specific-files/task-events.html>`__, you will get a ``Presentation``, ``PsychoPy`` and/or a generic ``Logdata`` tab in the main window. If you open a run-items in there, you will get the same edit window as explained before, except that an extra ``BIDS output data`` table is appended on the right side. This table provides a preview of your log data after conversion to BIDS. Click on the ``Edit`` button next to the output table to adjust its content to your needs.
+If your dataset contain behavioural/stimulus presentation logfiles and you are using e.g. the :ref:`events2bids <events2bids-a-plugin-for-stimulus-presentation-log-data>` plugin to convert them to `BIDS events <https://bids-specification.readthedocs.io/en/stable/modality-specific-files/task-events.html>`__, you will get a ``Presentation``, ``PsychoPy`` and/or a generic ``Logdata`` tab in the main window. If you open a run-items in there, you will get the same edit window as explained before, except that an extra ``BIDS output data`` table is appended on the right side. This table provides a preview of your log data after conversion to BIDS. Click on the :guilabel:`Edit` button next to the output table to adjust its content to your needs.
 
 .. dropdown:: More details...
 
@@ -213,7 +219,7 @@ If your dataset contain behavioural/stimulus presentation logfiles and you are u
 
    *Edit window for converting Presentation log data to BIDS output. Note that, since the first row condition uses the non-selective matching pattern* ``.*``, *all input rows are included. Additionally, for selected rows, each of the two subsequent conditions adds data ("go" and "stop") to the new* ``task`` *output column.*
 
-   Adjust the mapping tables until the transformation is correct, then click on **"Done"**.
+   Adjust the mapping tables until the transformation is correct, then click on :guilabel:`Done`.
 
 .. tip::
    The BIDScoin GUI provides several tools to help you set the correct values:
@@ -221,6 +227,8 @@ If your dataset contain behavioural/stimulus presentation logfiles and you are u
    * **Double-click an input filename** to open an inspection window displaying the full header information—useful for checking attributes not (yet) included in your bidsmap.
    * **Hover over a cell** to see a tooltip with additional background information, such as details from the BIDS specifications.
    * **Check the terminal output** to ensure there are no warnings or errors. A summary of any issues is printed when you exit the application.
+
+.. _step-2-running-the-bidscoiner:
 
 Step 2: Running the bidscoiner
 ------------------------------
@@ -281,7 +289,7 @@ Here is how to run the bidscoiner command:
 
 .. note::
    * The provenance of the produced BIDS data-sets is stored in the ``[bidsfolder]/code/bidscoin/bidscoiner.log`` file. This file is also very useful for debugging/tracking down bidscoin issues
-   * Privacy-sensitive source data samples may be stored in ``[bidsfolder]/code/bidscoin/provenance`` (see the ``-s`` option in the `bidsmapper <./workflow.html#step-1a-running-the-bidsmapper>`__)
+   * Privacy-sensitive source data samples may be stored in ``[bidsfolder]/code/bidscoin/provenance`` (see the ``-s`` option in the :ref:`bidsmapper <step-1a-running-the-bidsmapper>`)
    * Small anonymized data snippets are send to the BIDScoin developers to generate usage and error statistics. For more information and opt-out run ``bidscoin --tracking show``
 
 Finishing up
@@ -291,7 +299,7 @@ After a successful run of bidscoiner, the work to convert your data in a fully c
 
 Adding more metadata
 ^^^^^^^^^^^^^^^^^^^^^
-To make your dataset reproducible and shareable, you should add dataset-level metadata in the modality agnostic BIDS files (BIDScoin saves stub versions of them). For instance, you should update the content of the ``dataset_description.json`` and ``README`` files in your bids folder, or you may provide a ``*_sessions.tsv`` file (see the `BIDS specification <https://bids-specification.readthedocs.io/en/stable/03-modality-agnostic-files.html>`__ for more information). Moreover, if you have behavioural log-files other than from NeuroBS, then you have to converting these into BIDS compliant ``*_events.tsv/json`` files yourself (but you are encouraged to look at the `plug-in API <./plugins.html>`__ and write their own log-file parser).
+To make your dataset reproducible and shareable, you should add dataset-level metadata in the modality agnostic BIDS files (BIDScoin saves stub versions of them). For instance, you should update the content of the ``dataset_description.json`` and ``README`` files in your bids folder, or you may provide a ``*_sessions.tsv`` file (see the `BIDS specification <https://bids-specification.readthedocs.io/en/stable/03-modality-agnostic-files.html>`__ for more information). Moreover, if you have behavioural log-files other than from NeuroBS, then you have to converting these into BIDS compliant ``*_events.tsv/json`` files yourself (but you are encouraged to look at the :doc:`plug-in API <plugins>` and write their own log-file parser).
 
 BIDS validation
 ^^^^^^^^^^^^^^^
