@@ -629,3 +629,37 @@ def test_updatemetadata(dcm_file, tmp_path):
     # Test if the sidecar metadata takes precedence
     metadata = bids.poolmetadata(extdatasource, sidecar, Meta({}), [])
     assert metadata['PatientName'] == 'SidecarTest'
+
+
+def test_poolmetadata_preserves_zero_and_false(dcm_file, tmp_path):
+    """Test that falsy numeric/boolean values (0, 0.0, False) are preserved in source and user metadata"""
+
+    sourcefile = shutil.copyfile(dcm_file, tmp_path/dcm_file.name)
+    with sourcefile.with_suffix('.json').open('w') as fid:
+        json.dump({'MTState': False, 'DelayTime': 0, 'ZeroFloat': 0.0, 'EmptySource': ''}, fid)
+    extdatasource = DataSource(sourcefile, {'dcm2niix2bids': Plugin({})}, 'DICOM')
+
+    outfolder = tmp_path/'bids'/'sub-001'/'ses-01'/'anat'
+    outfolder.mkdir(parents=True)
+    sidecar = outfolder/'sub-001_ses-01_sidecar.json'
+    with sidecar.open('w') as fid:
+        json.dump({'NonlinearGradientCorrection': True, 'ClearMe': 'old'}, fid)
+
+    usermeta = Meta({'SkullStripped':               False,
+                     'FlipAngle':                   0,
+                     'ZeroUserFloat':               0.0,
+                     'NonlinearGradientCorrection': False,
+                     'ClearMe':                     '',
+                     'EmptyUser':                   ''})
+
+    metadata = bids.poolmetadata(extdatasource, sidecar, usermeta, ['.json'], sourcefile)
+    assert metadata['MTState'] is False
+    assert metadata['DelayTime'] == 0 and type(metadata['DelayTime']) is int
+    assert metadata['ZeroFloat'] == 0.0 and type(metadata['ZeroFloat']) is float
+    assert metadata['SkullStripped'] is False
+    assert metadata['FlipAngle'] == 0 and type(metadata['FlipAngle']) is int
+    assert metadata['ZeroUserFloat'] == 0.0 and type(metadata['ZeroUserFloat']) is float
+    assert metadata['NonlinearGradientCorrection'] is False
+    assert 'EmptySource' not in metadata
+    assert 'EmptyUser' not in metadata
+    assert 'ClearMe' not in metadata

@@ -2068,7 +2068,7 @@ def poolmetadata(datasource: DataSource, targetmeta: Path, usermeta: Meta, metae
                         LOGGER.info(f"Overruling {metakey} sourcefile values in {targetmeta}: {metapool[metakey]} -> {metaval}")
                     else:
                         LOGGER.bcdebug(f"Adding '{metakey}: {metaval}' to: {targetmeta}")
-                    metapool[metakey] = metaval or None
+                    metapool[metakey] = metaval if (metaval or metaval in (0, False)) else None
 
             # Or just copy over the metadata file
             else:
@@ -2088,7 +2088,7 @@ def poolmetadata(datasource: DataSource, targetmeta: Path, usermeta: Meta, metae
             LOGGER.info(f"Overruling {metakey} bidsmap values in {targetmeta}: {metapool[metakey]} -> {metaval}")
         else:
             LOGGER.bcdebug(f"Adding '{metakey}: {metaval}' to: {targetmeta}")
-        metapool[metakey] = metaval or None
+        metapool[metakey] = metaval if (metaval or metaval in (0, False)) else None
 
     # Update <<session_id>> in B0FieldIdentifiers/Sources. NB: Leave range specifiers (<<session_id:[-2:2]>>) untouched until all data is present (-> bidscoiner -> addmetadata)
     sesid = get_bidsvalue(targetmeta, 'ses')
