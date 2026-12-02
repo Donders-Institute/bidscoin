@@ -1047,6 +1047,16 @@ class BidsMap:
         self._data['Options']['bidscoin'] = options
 
     @property
+    def template(self) -> str:
+        """The installed template name or file path used by the mapper."""
+
+        return self._data['Options'].get('template', '')
+
+    @template.setter
+    def template(self, template: str):
+        self._data['Options']['template'] = template
+
+    @property
     def plugins(self) -> Plugins:
         """The plugin dictionaries with their options"""
 

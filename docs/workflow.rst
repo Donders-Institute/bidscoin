@@ -129,10 +129,9 @@ Here is how to run the bidseditor command:
                             is just the base name (i.e. no "/" in the name) then it is assumed to be
                             located in the current directory or in bidsfolder/code/bidscoin. Default:
                             bidsmap.yaml
-      -t, --template NAME   The template bidsmap file with the default heuristics (this could be provided
-                            by your institute). If the bidsmap filename is just the base name (i.e. no "/"
-                            in the name) then it is assumed to be located in the bidscoin config folder.
-                            Default: bidsmap_dccn
+      -t, --template NAME   Override the template saved by the bidsmapper. If only a name is given, the
+                            bidscoin config folder is searched. Dataset bidsmaps without a saved template
+                            use the configured default (normally bidsmap_dccn).
 
     ::
 

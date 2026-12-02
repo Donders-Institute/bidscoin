@@ -27,7 +27,7 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QFileDialog, QDialogButt
 from importlib.util import find_spec
 if find_spec('bidscoin') is None:
     sys.path.append(str(Path(__file__).parents[1]))
-from bidscoin import bcoin, bids, bidsversion, check_version, trackusage, bidsmap_template, DEBUG, __version__
+from bidscoin import bcoin, bids, bidsversion, check_version, trackusage, bidsmap_template, templatefolder, DEBUG, __version__
 from bidscoin.bids import BidsMap, RunItem, DataType
 from bidscoin.utilities import is_dicomfile, is_parfile
 
@@ -2480,28 +2480,35 @@ def show_egg(parent, show=False):
         messagebox.show()
 
 
-def bidseditor(bidsfolder: str, bidsmap: str='', template: str=bidsmap_template) -> None:
+def bidseditor(bidsfolder: str, bidsmap: str='', template: Union[str, Path, None]=None) -> None:
     """
     Collects input and launches the bidseditor GUI
 
     :param bidsfolder: The name of the BIDS root folder
     :param bidsmap:    The name of the bidsmap YAML-file
-    :param template:   The name of the bidsmap template YAML-file
+    :param template:   Override the dataset's saved template. Older maps use the configured default.
     """
 
     bidsfolder   = Path(bidsfolder).resolve()
     bidsmapfile  = Path(bidsmap)
-    templatefile = Path(template)
 
     # Start logging
     bcoin.setup_logging(bidsfolder/'code'/'bidscoin'/'bidseditor.log')
     LOGGER.info('')
     LOGGER.info('-------------- START BIDSeditor ------------')
-    LOGGER.info(f">>> bidseditor bidsfolder={bidsfolder} bidsmap={bidsmapfile} template={templatefile}")
 
     # Obtain the initial bidsmap info
+    input_bidsmap = BidsMap(bidsmapfile, bidsfolder/'code'/'bidscoin')
+    if template is not None:
+        templatefile = Path(template)
+    elif input_bidsmap.template:
+        templatefile = templatefolder / input_bidsmap.template
+    else:
+        templatefile = bidsmap_template
+    LOGGER.info(f">>> bidseditor bidsfolder={bidsfolder} bidsmap={bidsmapfile} template={templatefile}")
     template_bidsmap = BidsMap(templatefile, checks=(True, True, False))
-    input_bidsmap    = BidsMap(bidsmapfile,  bidsfolder/'code'/'bidscoin')
+    if not template_bidsmap.filepath.is_file():
+        raise FileNotFoundError(f"Template bidsmap '{template_bidsmap.filepath}' not found. Use --template to select an available template.")
     template_bidsmap.check_template()
     if input_bidsmap.filepath.is_file() and input_bidsmap.options:
         template_bidsmap.options = input_bidsmap.options    # Always use the options of the input bidsmap
