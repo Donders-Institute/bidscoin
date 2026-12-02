@@ -8,6 +8,7 @@ import yaml
 
 import bidscoin
 from bidscoin import bidseditor, templatefolder
+from bidscoin.bids import BidsMap
 from bidscoin.cli._bidseditor import get_parser
 
 
@@ -64,3 +65,41 @@ def test_reopen_dataset_with_mapper_template(tmp_path, monkeypatch, installed_te
     dataset.filepath.write_text(yaml.safe_dump(contents))
     bidseditor.bidseditor(**vars(get_parser().parse_args([str(output)])))
     assert window.call_args.args[2].filepath == override
+
+
+@pytest.mark.parametrize('startup_chooser', [False, True])
+def test_dialogs_reload_the_selected_bidsmaps_template(tmp_path, monkeypatch, startup_chooser):
+    app = bidseditor.QApplication.instance() or bidseditor.QApplication([])
+    template_file = templatefolder / 'bidsmap_bids2bids.yaml'
+    fallback_file, first_template, second_template = [tmp_path / f'{name}.yaml' for name in ('fallback', 'first', 'second')]
+    for filename in (fallback_file, first_template, second_template):
+        copyfile(template_file, filename)
+
+    options = yaml.safe_load(template_file.read_text())['Options']
+    datasets = [tmp_path/'first.dataset.yaml', tmp_path/'second.dataset.yaml', tmp_path/'legacy.dataset.yaml']
+    for dataset, template in zip(datasets, (first_template, second_template, None)):
+        selected = {**options, 'template': str(template)} if template is not None else options
+        dataset.write_text(yaml.safe_dump({'Options': selected}))
+
+    selections = iter([*(datasets if startup_chooser else datasets[1:]), *datasets[:2]])
+    monkeypatch.setattr(bidseditor.QFileDialog, 'getOpenFileName', lambda *args: (str(next(selections)), ''))
+    monkeypatch.setattr(bidseditor, 'show_egg', lambda *args: None)
+    initial = BidsMap(tmp_path/'missing.dataset.yaml' if startup_chooser else datasets[0])
+    initial_template = fallback_file if startup_chooser else first_template
+    window = bidseditor.MainWindow(tmp_path, initial, BidsMap(initial_template), datasaved=True)
+    assert window.template_bidsmap.filepath == first_template
+
+    window.open_bidsmap()
+    assert window.template_bidsmap.filepath == second_template
+
+    window.open_bidsmap()
+    assert window.template_bidsmap.filepath == second_template
+
+    window.template_override = fallback_file
+    window.open_bidsmap()
+    assert window.template_bidsmap.filepath == fallback_file
+    window.open_bidsmap()
+    assert window.template_bidsmap.filepath == fallback_file
+
+    window.deleteLater()
+    app.processEvents()

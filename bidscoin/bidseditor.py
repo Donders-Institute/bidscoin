@@ -202,9 +202,29 @@ class MyQTableItem(QTableWidgetItem):
         super().setText(str(value))
 
 
+def _load_editor_template(input_bidsmap: BidsMap, override: Union[Path,None]=None, fallback: Union[BidsMap,None]=None) -> BidsMap:
+    """Load the selected dataset's template and apply its options and plugins."""
+
+    templatefile = override
+    if templatefile is None and input_bidsmap.template:
+        templatefile = templatefolder / input_bidsmap.template
+    if templatefile is None and fallback is not None:
+        template_bidsmap = copy.deepcopy(fallback)
+    else:
+        template_bidsmap = BidsMap(templatefile if templatefile is not None else bidsmap_template, checks=(True, True, False))
+        if not template_bidsmap.filepath.is_file():
+            raise FileNotFoundError(f"Template bidsmap '{template_bidsmap.filepath}' not found. Use --template to select an available template.")
+        template_bidsmap.check_template()
+    if input_bidsmap.filepath.is_file() and input_bidsmap.options:
+        template_bidsmap.options = input_bidsmap.options
+        template_bidsmap.plugins = input_bidsmap.plugins
+    return template_bidsmap
+
+
 class MainWindow(QMainWindow):
 
-    def __init__(self, bidsfolder: Path, input_bidsmap: BidsMap, template_bidsmap: BidsMap, datasaved: bool=False, reset: bool=False):
+    def __init__(self, bidsfolder: Path, input_bidsmap: BidsMap, template_bidsmap: BidsMap, datasaved: bool=False, reset: bool=False,
+                 *, template_override: Union[Path,None]=None):
 
         # Set up the main window
         if not reset:
@@ -217,9 +237,7 @@ class MainWindow(QMainWindow):
             filename, _ = QFileDialog.getOpenFileName(self, 'Open a bidsmap file', str(bidsfolder), 'YAML Files (*.yaml *.yml);;All Files (*)')
             if filename:
                 input_bidsmap = BidsMap(Path(filename))
-                if input_bidsmap.options:
-                    template_bidsmap.options = input_bidsmap.options    # Always use the options of the input bidsmap
-                    template_bidsmap.plugins = input_bidsmap.plugins    # Always use the plugins of the input bidsmap
+                template_bidsmap = _load_editor_template(input_bidsmap, template_override, template_bidsmap)
             else:
                 input_bidsmap = copy.deepcopy(template_bidsmap)
                 input_bidsmap.delete_runs()
@@ -240,6 +258,7 @@ class MainWindow(QMainWindow):
         """The edited bidsmap"""
         self.template_bidsmap            = template_bidsmap
         """The bidsmap from which new data type run-items are taken"""
+        self.template_override          = template_override
         self.datasaved                   = datasaved
         """True if data has been saved on disk"""
         self.dataformats                 = [dataformat.dataformat for dataformat in input_bidsmap.dataformats if input_bidsmap.dir(dataformat) and dataformat.dataformat]
@@ -1008,7 +1027,8 @@ class MainWindow(QMainWindow):
             self.editwindow.reject(confirm=False)
 
         LOGGER.info('User resets the bidsmap')
-        self.__init__(self.bidsfolder, self.input_bidsmap, self.template_bidsmap, self.datasaved, reset=True)
+        self.__init__(self.bidsfolder, self.input_bidsmap, self.template_bidsmap, self.datasaved, reset=True,
+                      template_override=self.template_override)
 
         # Start with a fresh errorlog
         for filehandler in LOGGER.handlers:
@@ -1030,8 +1050,15 @@ class MainWindow(QMainWindow):
 
         filename, _ = QFileDialog.getOpenFileName(self, 'Open File', str(self.bidsfolder/'code'/'bidscoin'/'bidsmap.yaml'), 'YAML Files (*.yaml *.yml);;All Files (*)')
         if filename:
+            input_bidsmap = BidsMap(Path(filename))
+            try:
+                template_bidsmap = _load_editor_template(input_bidsmap, self.template_override, self.template_bidsmap)
+            except FileNotFoundError as error:
+                QMessageBox.warning(self, 'Open bidsmap', str(error))
+                return
             QtCore.QCoreApplication.setApplicationName(f"{filename} - BIDS editor {__version__}")
-            self.input_bidsmap = BidsMap(Path(filename))
+            self.input_bidsmap = input_bidsmap
+            self.template_bidsmap = template_bidsmap
             self.reset()
 
     def save_bidsmap(self):
@@ -2499,25 +2526,14 @@ def bidseditor(bidsfolder: str, bidsmap: str='', template: Union[str, Path, None
 
     # Obtain the initial bidsmap info
     input_bidsmap = BidsMap(bidsmapfile, bidsfolder/'code'/'bidscoin')
-    if template is not None:
-        templatefile = Path(template)
-    elif input_bidsmap.template:
-        templatefile = templatefolder / input_bidsmap.template
-    else:
-        templatefile = bidsmap_template
-    LOGGER.info(f">>> bidseditor bidsfolder={bidsfolder} bidsmap={bidsmapfile} template={templatefile}")
-    template_bidsmap = BidsMap(templatefile, checks=(True, True, False))
-    if not template_bidsmap.filepath.is_file():
-        raise FileNotFoundError(f"Template bidsmap '{template_bidsmap.filepath}' not found. Use --template to select an available template.")
-    template_bidsmap.check_template()
-    if input_bidsmap.filepath.is_file() and input_bidsmap.options:
-        template_bidsmap.options = input_bidsmap.options    # Always use the options of the input bidsmap
-        template_bidsmap.plugins = input_bidsmap.plugins    # Always use the plugins of the input bidsmap
+    template_bidsmap = _load_editor_template(input_bidsmap, Path(template) if template is not None else None)
+    template_override = template_bidsmap.filepath if template is not None else None
+    LOGGER.info(f">>> bidseditor bidsfolder={bidsfolder} bidsmap={bidsmapfile} template={template_bidsmap.filepath}")
 
     # Start the Qt-application
     app = QApplication(sys.argv)
     app.setApplicationName(f"{input_bidsmap.filepath} - BIDS editor {__version__}")
-    mainwin = MainWindow(bidsfolder, input_bidsmap, template_bidsmap, datasaved=True)
+    mainwin = MainWindow(bidsfolder, input_bidsmap, template_bidsmap, datasaved=True, template_override=template_override)
     mainwin.show()
     app.exec()
 
