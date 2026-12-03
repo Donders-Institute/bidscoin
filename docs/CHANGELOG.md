@@ -4,6 +4,9 @@
 
 ## [4.6.3.dev0]
 
+### Changed
+- Parse the Siemens CSA header (e.g. `MrPhoenixProtocol` values) with `csa_header` instead of the deprecated `dicom_parser`
+
 ## [4.6.2] - 2025-06-19
 
 ### Added
