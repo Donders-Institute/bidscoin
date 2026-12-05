@@ -908,6 +908,7 @@ class MainWindow(QMainWindow):
                         QMessageBox.warning(self, 'Edit BIDS mappings', f"Cannot find the '{newdatatype}' data type in your template")
                         continue
 
+                    templaterun.properties = copy.deepcopy(oldrun.properties)
                     # Insert the new run in our output bidsmap
                     self.output_bidsmap.update(datatype, templaterun)
                     LOGGER.verbose(f"User sets run-item {datatype} -> {templaterun}")
@@ -1876,9 +1877,8 @@ class EditWindow(QDialog):
             self.reset()
             return
 
-        # Transfer the old provenance and entity data to the new run-item if it is missing
+        # Keep the edited run's properties and transfer entity data if it is missing
         old_entities               = self.target_run.bids.copy()
-        self.target_run.properties = template_run.properties.copy()
         self.target_run.attributes = template_run.attributes.copy()
         self.target_run.bids       = template_run.bids.copy()
         for key, val in old_entities.items():
