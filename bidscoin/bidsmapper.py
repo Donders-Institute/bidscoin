@@ -17,7 +17,7 @@ from pathlib import Path
 from importlib.util import find_spec
 if find_spec('bidscoin') is None:
     sys.path.append(str(Path(__file__).parents[1]))
-from bidscoin import bcoin, lsdirs, trackusage, check_version, __version__
+from bidscoin import bcoin, lsdirs, trackusage, check_version, templatefolder, __version__
 from bidscoin.bids import BidsMap
 from bidscoin.utilities import unpack
 
@@ -86,6 +86,7 @@ def bidsmapper(sourcefolder: str, bidsfolder: str, bidsmap: str, template: str, 
     bidsmap_new          = copy.deepcopy(bidsmap_old if bidsmap_old.filepath.is_file() else template)
     bidsmap_new.delete_runs()
     bidsmap_new.filepath = bidsmapfile
+    bidsmap_new.template = template.filepath.name if template.filepath.parent == templatefolder.resolve() else str(template.filepath)
     template.options     = bidsmap_new.options      # Always use the options of the new bidsmap
     template.plugins     = bidsmap_new.plugins      # Always use the plugins of the new bidsmap
     if unzip:

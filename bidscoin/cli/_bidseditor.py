@@ -32,6 +32,6 @@ def get_parser() -> argparse.ArgumentParser:
 
     parser.add_argument('bidsfolder',      help='The destination folder with the (future) bids data')
     parser.add_argument('-b','--bidsmap',  help='The dataset bidsmap file with the mapping heuristics. If the bidsmap filename is just the base name (i.e. no "/" in the name) then it is assumed to be located in the current directory or in bidsfolder/code/bidscoin. Default: %(default)s', metavar='NAME', default='bidsmap.yaml')
-    parser.add_argument('-t','--template', help=f'The template bidsmap file with the default heuristics (this could be provided by your institute). If the bidsmap filename is just the base name (i.e. no "/" in the name) then it is assumed to be located in the bidscoin config folder. Default: {bidsmap_template.stem}', metavar='NAME', default=bidsmap_template)
+    parser.add_argument('-t','--template', help=f'Override the template saved by the bidsmapper. If only a name is given, the bidscoin config folder is searched. Dataset bidsmaps without a saved template use the configured default ({bidsmap_template.stem}).', metavar='NAME')
 
     return parser

@@ -11,6 +11,7 @@
          "type": "object",
          "required": ["bidscoin", "plugins"],
          "properties": {
+            "template": { "type": "string", "description": "Template name or path recorded by the bidsmapper" },
 
             "bidscoin": {
                "type": "object",
