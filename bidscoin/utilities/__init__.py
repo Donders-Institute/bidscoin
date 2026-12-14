@@ -316,14 +316,15 @@ def get_dicomfield(tagname: str, dicomfile: Path) -> Union[str, int]:
                                 LOGGER.bcdebug(f"Parsed `EchoNumber(s)` from Siemens ICE_Dims `{elem.value}` as: {value}")
                                 break
 
-                    # Try reading the Siemens CSA header. For VA/VB-versions the CSA header tag is (0029,1020), for XA-versions (0021,1019). TODO: see if dicom_parser is supporting this
+                    # Try reading the Siemens CSA header. For VA/VB-versions the CSA header tag is (0029,1020), for XA-versions (0021,1019). TODO: see if csa_header is supporting this
                     if not value and value != 0 and 'SIEMENS' in dicomdata.get('Manufacturer').upper() and csareader.get_csa_header(dicomdata):
 
-                        if find_spec('dicom_parser'):
-                            from dicom_parser import Image
-                            LOGGER.bcdebug(f"Parsing {tagname} from the CSA header using `dicom_parser`")
-                            for csa in ('CSASeriesHeaderInfo', 'CSAImageHeaderInfo'):
-                                value = value if (value or value==0) else Image(dicomfile).header.get(csa)
+                        if find_spec('csa_header'):
+                            from csa_header import CsaHeader
+                            LOGGER.bcdebug(f"Parsing {tagname} from the CSA header using `csa_header`")
+                            for csa in ((0x29,0x1020), (0x29,0x1010)):     # The CSA Series and Image header
+                                if not value and value != 0 and csa in dicomdata:
+                                    value = CsaHeader(dicomdata[csa].value).read()
                                 for csatag in tagname.split('.'):           # E.g. CSA tagname = 'SliceArray.Slice.instance_number.Position.Tra'
                                     if isinstance(value, dict):             # Final CSA header attributes in dictionary of dictionaries
                                         value = value.get(csatag, '')
