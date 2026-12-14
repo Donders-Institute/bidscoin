@@ -507,18 +507,18 @@ def test_match_runvalue():
     assert bids.match_runvalue(r'\[1, 2, 3\]',  [1, 2, 3])             is False
 
 
-def test_check_ignore():
+def test_is_ignore():
 
     bidsignore = ['mrs/', 'sub-*_foo.*', '*foo/sub-*_bar.*']
 
-    assert bids.check_ignore('mrs',                bidsignore)         is True      # Test default: datatype = 'dir'
-    assert bids.check_ignore('mrs',                bidsignore, 'file') is False
-    assert bids.check_ignore('mrs/sub-01_foo.nii', bidsignore, 'dir')  is False
-    assert bids.check_ignore('mrs/sub-01_bar.nii', bidsignore, 'file') is False
-    assert bids.check_ignore('foo/sub-01_bar.nii', bidsignore, 'file') is True
-    assert bids.check_ignore('bar/sub-01_bar.nii', bidsignore, 'file') is False
-    assert bids.check_ignore('bar/sub-01_foo.nii', bidsignore, 'file') is False
-    assert bids.check_ignore('sub-01_foo.nii',     bidsignore, 'file') is True
+    assert bids.is_ignore('mrs', bidsignore) is True      # Test default: datatype = 'dir'
+    assert bids.is_ignore('mrs', bidsignore, 'file') is False
+    assert bids.is_ignore('mrs/sub-01_foo.nii', bidsignore, 'dir') is False
+    assert bids.is_ignore('mrs/sub-01_bar.nii', bidsignore, 'file') is False
+    assert bids.is_ignore('foo/sub-01_bar.nii', bidsignore, 'file') is True
+    assert bids.is_ignore('bar/sub-01_bar.nii', bidsignore, 'file') is False
+    assert bids.is_ignore('bar/sub-01_foo.nii', bidsignore, 'file') is False
+    assert bids.is_ignore('sub-01_foo.nii', bidsignore, 'file') is True
 
 
 def test_sanitize():

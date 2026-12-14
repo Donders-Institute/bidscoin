@@ -1130,7 +1130,7 @@ class BidsMap:
             for datatype in dataformat.datatypes:
                 for runitem in datatype.runitems:
                     bidsname = runitem.bidsname(f"sub-{sanitize(dataformat)}", '', False)
-                    ignore   = check_ignore(datatype, bidsignore) or check_ignore(bidsname+'.json', bidsignore, 'file')
+                    ignore   = is_ignore(datatype, bidsignore) or is_ignore(bidsname + '.json', bidsignore, 'file')
                     ignore_1 = datatype in ignoretypes or ignore
                     ignore_2 = datatype in ignoretypes
                     for ext in extensions + ['.tsv' if runitem.bids['suffix'] == 'events' else '.dum']:      # NB: `ext` used to be '.json', which is more generic (but see https://github.com/bids-standard/bids-validator/issues/2113)
@@ -1165,12 +1165,12 @@ class BidsMap:
         for dataformat in self.dataformats:
             for datatype in dataformat.datatypes:
                 if datatype in self.options['ignoretypes']:            continue     # E.g. 'exclude'
-                if check_ignore(datatype, self.options['bidsignore']): continue
+                if is_ignore(datatype, self.options['bidsignore']): continue
                 if datatype.runitems and results == (None, None, None):
                     results = (True, True, True)                                    # We can now check the bidsmap
                 for runitem in datatype.runitems:
                     bidsname = runitem.bidsname(validkeys=False)
-                    if check_ignore(bidsname+'.json', self.options['bidsignore'], 'file'): continue
+                    if is_ignore(bidsname + '.json', self.options['bidsignore'], 'file'): continue
                     isvalid = runitem.check(checks)
                     results = [result and valid for result, valid in zip(results, isvalid)]
 
@@ -1208,7 +1208,7 @@ class BidsMap:
         LOGGER.verbose('Checking the template bidsmap datatypes:')
         for dataformat in self.dataformats:
             for datatype in dataformat.datatypes:
-                if not (datatype.datatype in bidsschema.objects.datatypes or datatype in ignoretypes or check_ignore(datatype, bidsignore)):
+                if not (datatype.datatype in bidsschema.objects.datatypes or datatype in ignoretypes or is_ignore(datatype, bidsignore)):
                     LOGGER.warning(f"Invalid {dataformat} datatype: '{datatype}' (you may want to add it to the 'bidsignore' list)")
                     valid = False
                 if datatype in ignoretypes: continue
@@ -1607,7 +1607,7 @@ def get_datasource(sourcedir: Path, plugins: Plugins, recurse: int=8) -> DataSou
     return datasource
 
 
-def check_ignore(entry, bidsignore: Union[str,list], filetype: str= 'dir') -> bool:
+def is_ignore(entry, bidsignore: Union[str,list], filetype: str= 'dir') -> bool:
     """
     A rudimentary check whether `entry` should be BIDS-ignored. This function should eventually be replaced by bids_validator functionality
     See also https://github.com/bids-standard/bids-specification/issues/131

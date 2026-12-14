@@ -24,7 +24,7 @@ Options:
     version: 4.6.3.dev0                  # BIDScoin version (should correspond with the version in pyproject.toml)
     subprefix: sub-                 # The subject prefix of the source data
     sesprefix: ses-                 # The session prefix of the source data
-    bidsignore: [extra_data/, sub-*_ct.*]   # List of entries that are added to the .bidsignore file (for more info, see BIDS specifications), e.g. [extra_data/, pet/, myfile.txt, yourfile.csv]
+    bidsignore: [extra_data/, sub-*_ct.*, .**]   # List of entries that are added to the .bidsignore file (for more info, see BIDS specifications), e.g. [extra_data/, pet/, myfile.txt, yourfile.csv]
     unknowntypes: [extra_data]      # A list of datatypes that are converted to BIDS-like datatype folders
     ignoretypes: [exclude]          # A list of datatypes that are excluded / not converted to BIDS
     anon: y                         # Set this anonymization flag to 'y' to round off age and discard acquisition date from the metadata
@@ -824,7 +824,7 @@ DICOM:
     meta: *fmap_meta_B0Field
   - attributes:
       <<: *fmap_dicomattr
-      ProtocolName: (?i).*B1.?map.*
+      ProtocolName: (?i).*TFL.*B1.?map.*
       ImageType: .*FLIP ANGLE MAP.*
     bids:
       <<: *fmap_dicoment_RFFieldMaps    # See: https://bids-specification.readthedocs.io/en/stable/99-appendices/11-qmri.html#tb1tfl-and-tb1rfm-specific-notes
@@ -833,7 +833,7 @@ DICOM:
     meta: *fmap_meta_B0Field
   - attributes:
       <<: *fmap_dicomattr
-      ProtocolName: (?i).*B1map.*
+      ProtocolName: (?i).*TFL.*B1map.*
       ImageType: .*'M'.*
     bids:
       <<: *fmap_dicoment_RFFieldMaps
@@ -889,7 +889,8 @@ DICOM:
     meta: *fmap_meta_B0Field
   - attributes:
       <<: *fmap_dicomattr
-      ProtocolName: (?i).*B1.?map.*
+      ProtocolName: (?i).*RB1.?map.*
+      ImageType: .*FLIP ANGLE MAP.*
     bids:
       <<: *fmap_dicoment_parametric
       suffix: RB1map

@@ -626,8 +626,8 @@ class MainWindow(QMainWindow):
                 subid        = output_bidsmap.dataformat(dataformat).subject
                 sesid        = output_bidsmap.dataformat(dataformat).session
                 subid, sesid = runitem.datasource.subid_sesid(subid, sesid or '')
-                bidsname     = runitem.bidsname(subid, sesid, not bids.check_ignore(datatype,self.bidsignore) and dtype not in self.ignoredatatypes)
-                ignore       = bids.check_ignore(datatype, self.bidsignore) or bids.check_ignore(bidsname+'.json', self.bidsignore, 'file')
+                bidsname     = runitem.bidsname(subid, sesid, not bids.is_ignore(datatype, self.bidsignore) and dtype not in self.ignoredatatypes)
+                ignore       = bids.is_ignore(datatype, self.bidsignore) or bids.is_ignore(bidsname + '.json', self.bidsignore, 'file')
                 session      = self.bidsfolder/subid/sesid
                 row_index    = self.ordered_file_index[dataformat][provenance]
 
@@ -1531,7 +1531,7 @@ class EditWindow(QDialog):
         # Set up the data for the bids table
         bids_data = []
         bidsname  = runitem.bidsname(self.subid, self.sesid, False) + '.json'
-        if bids.check_ignore(runitem.datatype, self.bidsignore) or bids.check_ignore(bidsname, self.bidsignore, 'file') or runitem.datatype in self.ignoredatatypes:
+        if bids.is_ignore(runitem.datatype, self.bidsignore) or bids.is_ignore(bidsname, self.bidsignore, 'file') or runitem.datatype in self.ignoredatatypes:
             bidskeys = runitem.bids.keys()
         else:
             bidskeys = [bids.entities[entity].name for entity in bids.entityrules if entity not in ('subject', 'session')] + ['suffix']   # Impose the BIDS-specified order + suffix
@@ -1912,11 +1912,11 @@ class EditWindow(QDialog):
         """Updates the bidsname with the current (edited) bids values"""
 
         datatype = self.target_run.datatype
-        ignore   = bids.check_ignore(datatype,self.bidsignore) or datatype in self.ignoredatatypes
+        ignore   = bids.is_ignore(datatype, self.bidsignore) or datatype in self.ignoredatatypes
         bidsname = (Path(datatype)/self.target_run.bidsname(self.subid, self.sesid, not ignore)).with_suffix('.*')
 
         font = self.bidsname_textbox.font()
-        if bids.check_ignore(datatype, self.bidsignore) or bids.check_ignore(bidsname.name, self.bidsignore, 'file'):
+        if bids.is_ignore(datatype, self.bidsignore) or bids.is_ignore(bidsname.name, self.bidsignore, 'file'):
             self.bidsname_textbox.setToolTip(f"Orange: This '{datatype}' data type is ignored by BIDS-apps and BIDS-validators")
             self.bidsname_textbox.setTextColor(QtGui.QColor('darkorange'))
             font.setStrikeOut(False)
@@ -1985,7 +1985,7 @@ class EditWindow(QDialog):
         validrun  = False not in self.target_run.check(checks=(False, False, False))[1:3]
         bidsvalid = validrun
         datatype  = self.target_run.datatype
-        if not (bids.check_ignore(datatype,self.bidsignore) or bids.check_ignore(bidsname.name,self.bidsignore,'file') or datatype in self.ignoredatatypes):
+        if not (bids.is_ignore(datatype, self.bidsignore) or bids.is_ignore(bidsname.name, self.bidsignore, 'file') or datatype in self.ignoredatatypes):
             for ext in bids.extensions + ['.tsv' if self.target_run.bids['suffix']=='events' else '.dum']:     # NB: `ext` used to be '.json', which is more generic (but see https://github.com/bids-standard/bids-validator/issues/2113)
                 if bidsvalid := BIDSValidator().is_bids((Path('/')/self.subid/self.sesid/bidsname).with_suffix(ext).as_posix()): break
 

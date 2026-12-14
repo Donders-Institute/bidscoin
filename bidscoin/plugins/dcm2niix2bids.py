@@ -279,9 +279,9 @@ class Interface(PluginInterface):
             outfolder.mkdir(parents=True, exist_ok=True)
 
             # Compose the BIDS filename using the matched run
-            ignore   = bids.check_ignore(run.datatype, bidsignore)
+            ignore   = bids.is_ignore(run.datatype, bidsignore)
             bidsname = run.bidsname(subid, sesid, not ignore, runtime=True)
-            ignore   = ignore or bids.check_ignore(bidsname+'.json', bidsignore, 'file')
+            ignore   = ignore or bids.is_ignore(bidsname + '.json', bidsignore, 'file')
             runindex = bids.get_bidsvalue(bidsname, 'run')
             bidsname = run.increment_runindex(outfolder, bidsname, scans_table)
             targets  = set()        # -> A store for all fullpath output targets (.nii/.tsv) for this bidsname
@@ -473,7 +473,7 @@ class Interface(PluginInterface):
                     (run.datatype == 'anat' and suffix == 'MP2RAGE')):
                     for ext in ('.bval', '.bvec'):
                         bfile = target.with_suffix('').with_suffix(ext)
-                        if bfile.is_file() and not bids.check_ignore(bfile.name, bidsignore, 'file'):
+                        if bfile.is_file() and not bids.is_ignore(bfile.name, bidsignore, 'file'):
                             bdata = pd.read_csv(bfile, header=None)
                             if bdata.any(axis=None):
                                 LOGGER.warning(f"Found unexpected non-zero b-values in '{bfile}'")

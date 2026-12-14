@@ -139,7 +139,7 @@ def deface(bidsfolder: str, pattern: str, participant: list, force: bool, output
                     # Update the scans.tsv file
                     scans_tsv  = session/f"{subid}{'_'+sesid if sesid else ''}_scans.tsv"
                     bidsignore = (bidsdir/'.bidsignore').read_text().splitlines() if (bidsdir/'.bidsignore').is_file() else ['extra_data/']
-                    if output and not bids.check_ignore(output, bidsignore) and scans_tsv.is_file():
+                    if output and not bids.is_ignore(output, bidsignore) and scans_tsv.is_file():
                         LOGGER.info(f"Adding {outputfile_rel} to {scans_tsv}")
                         scans_table                     = pd.read_csv(scans_tsv, sep='\t', index_col='filename')
                         scans_table.loc[outputfile_rel] = scans_table.loc[match_rel]
