@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 [build-system]
-requires         = ['setuptools >= 62.2.0', 'wheel', 'argparse-manpage[setuptools]', 'tomli >= 1.1.0 ; python_version < "3.11"']
+requires         = ['setuptools >= 62.2.0', 'wheel', 'argparse-manpage[setuptools]']
 build-backend    = 'setuptools.build_meta'
 
 [project]
@@ -9,7 +9,7 @@ name             = 'bidscoin'
 description      = 'Converts and organises raw MRI data-sets according to the Brain Imaging Data Structure (BIDS)'
 version          = '4.6.3.dev0'
 readme           = 'README.rst'
-requires-python  = '>= 3.9'
+requires-python  = '>= 3.11'
 license          = {file = 'LICENSE.txt'}
 keywords         = ['bids','mri','imaging','neuroimaging','dicom','par','rec','PsychoPy','NeuroBS','nifti','bidsapp','defacing','echo-combination','skull-stripping','HPC']
 authors          = [{email = 'm.zwiers@donders.ru.nl'}, {name = 'Marcel Zwiers'}]
@@ -23,7 +23,6 @@ dependencies     = ['pandas',
                     'pydicom >= 2',
                     'PyQt6',
                     'pyyaml',
-                    'tomli >= 1.1.0 ; python_version < "3.11"',
                     'rich',
                     'multiecho >= 0.25',
                     'python-dateutil',
@@ -96,7 +95,7 @@ testpaths        = ['tests']
 legacy_tox_ini   = """
 [tox]
 min_version      = 4.0
-envlist          = py39, py310, py311, py312, py313, docs
+envlist          = py311, py315, docs
 
 [testenv]
 extras           = all
@@ -114,7 +113,6 @@ deps             = sphinx-rtd-theme
                    myst-parser
                    sphinx_design
                    linkchecker
-                   tomli >= 1.1.0 ; python_version < "3.11"
                    pyspelling
 allowlist_externals = make
 commands         = make -C docs html
