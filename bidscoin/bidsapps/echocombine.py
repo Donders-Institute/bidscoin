@@ -169,7 +169,7 @@ def echocombine(bidsfolder: str, pattern: str, participant: list, output: str, a
 
                     # Add the echo-combined image
                     bidsignore = (bidsdir/'.bidsignore').read_text().splitlines() if (bidsdir/'.bidsignore').is_file() else [unknowndatatype+'/']
-                    if not bids.check_ignore(output, bidsignore) and cefile.parent.name in bids.filerules:
+                    if not bids.is_ignore(output, bidsignore) and cefile.parent.name in bids.filerules:
                         LOGGER.info(f"Adding '{cefile_rel}' to '{scans_tsv}'")
                         scans_table.loc[cefile_rel] = scans_table.loc['dummyrow']
 

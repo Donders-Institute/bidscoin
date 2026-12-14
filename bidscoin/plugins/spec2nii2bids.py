@@ -151,9 +151,9 @@ class Interface(PluginInterface):
             outfolder.mkdir(parents=True, exist_ok=True)
 
             # Compose the BIDS filename using the matched run
-            bidsignore = bids.check_ignore(run.datatype, bidsmap.options['bidsignore'])
+            bidsignore = bids.is_ignore(run.datatype, bidsmap.options['bidsignore'])
             bidsname   = run.bidsname(subid, sesid, not bidsignore, runtime=True)
-            bidsignore = bidsignore or bids.check_ignore(bidsname+'.json', bidsmap.options['bidsignore'], 'file')
+            bidsignore = bidsignore or bids.is_ignore(bidsname + '.json', bidsmap.options['bidsignore'], 'file')
             bidsname   = run.increment_runindex(outfolder, bidsname, scans_table)
             target     = (outfolder/bidsname).with_suffix('.nii.gz')
 

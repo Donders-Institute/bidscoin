@@ -21,6 +21,11 @@ def dcm_file_csa():
 
 
 @pytest.fixture(scope='module')
+def dcm_file_xa():
+    return Path(__file__).parent/'test_data/XA60/00001_1.3.12.2.1107.5.2.43.66068.30000024121907551118800028571.IMA'
+
+
+@pytest.fixture(scope='module')
 def dicomdir():
     return Path(get_testdata_file('DICOMDIR'))
 
@@ -51,7 +56,7 @@ def test_get_dicomfile(dcm_file, dicomdir):
     assert utilities.get_dicomfile(dicomdir.parent).name == '6154'
 
 
-def test_get_dicomfield(dcm_file_csa):
+def test_get_dicomfield(dcm_file_csa, dcm_file_xa):
 
     # -> Standard DICOM
     value = utilities.get_dicomfield('SeriesDescription', dcm_file_csa)
@@ -67,8 +72,12 @@ def test_get_dicomfield(dcm_file_csa):
     # -> The bracketed nested hexadecimal tags
     assert '1.3.12.2.1107.5.2.32.35119.2010011420070434054586384' == utilities.get_dicomfield('[(0x0008,0x1140)][0][0x8,0x1155]', dcm_file_csa)
 
-    # -> The special PhaseEncodingDirection tag. TODO: add XA-line data
+    # -> The special PhaseEncodingDirection tag
     value = utilities.get_dicomfield('PhaseEncodingDirection', dcm_file_csa)
+    assert value == 'AP'
+
+    # -> PhaseEncodingDirection from XA-line DICOM (using private tag 0x0021,0x111c)
+    value = utilities.get_dicomfield('PhaseEncodingDirection', dcm_file_xa)
     assert value == 'AP'
 
     # -> CSA Series header
