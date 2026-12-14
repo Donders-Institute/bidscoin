@@ -95,7 +95,7 @@ testpaths        = ['tests']
 legacy_tox_ini   = """
 [tox]
 min_version      = 4.0
-envlist          = py311, py315, docs
+envlist          = py311, py314, docs
 
 [testenv]
 extras           = all
