@@ -37,6 +37,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install HDF5
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libhdf5-dev
+          echo "HDF5_DIR=/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hdf5/serial" >> "$GITHUB_ENV"
+
       - name: Install dependencies
         run: |
           pip install --upgrade pip
