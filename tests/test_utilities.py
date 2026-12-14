@@ -95,7 +95,7 @@ def test_get_dicomfield(dcm_file_csa, dcm_file_xa):
     assert value == ''
 
     # -> CSA MrPhoenixProtocol
-    if find_spec('dicom_parser'):
+    if find_spec('csa_header'):
         value = utilities.get_dicomfield('MrPhoenixProtocol.tProtocolName', dcm_file_csa)
         assert value == 'CBU+AF8-DTI+AF8-64D+AF8-1A'
 

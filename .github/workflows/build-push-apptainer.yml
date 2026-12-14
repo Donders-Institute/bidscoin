@@ -1,12 +1,14 @@
 name: Build and deploy Apptainer image
+
 on:
   workflow_run:
     workflows: ["Build and deploy PyPI package"]
     types: [completed]
-  workflow_dispatch:  # This allows manual triggering
+  workflow_dispatch:
 
 jobs:
   build-and-push:
+    name: Build and deploy container
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -16,18 +18,17 @@ jobs:
       image: kaczmarj/apptainer:latest
       options: --privileged
 
-    name: Build and deploy container
     steps:
       - name: Install git
         run: |
           apk update
           apk add --no-cache git
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"  # Ensure the workspace is safe
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # Fetch full history including all tags
+          fetch-depth: 0
           fetch-tags: true
 
       - name: Get latest tag from history
@@ -37,7 +38,7 @@ jobs:
             echo "::error::Latest tag not found in repository"
             exit 1
           fi
-          echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
+          echo "LATEST_TAG=$LATEST_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Build SIF image
         run: |
@@ -45,6 +46,6 @@ jobs:
 
       - name: Login and deploy container
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | apptainer registry login -u "${{ github.actor }}" --password-stdin oras://ghcr.io
-          apptainer push bidscoin.sif oras://ghcr.io/donders-institute/bidscoin:${{ env.LATEST_TAG }}
+          echo "${{ github.token }}" | apptainer registry login -u "${{ github.actor }}" --password-stdin oras://ghcr.io
+          apptainer push bidscoin.sif oras://ghcr.io/donders-institute/bidscoin:${{ steps.tag.outputs.LATEST_TAG }}
           apptainer push bidscoin.sif oras://ghcr.io/donders-institute/bidscoin:latest

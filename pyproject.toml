@@ -40,7 +40,7 @@ spec2nii2bids    = ['spec2nii >= 0.6.1']
 deface           = ['pydeface']
 all              = ['bidscoin[dcm2niix2bids,spec2nii2bids,deface]']
 dev              = ['bidscoin[spec2nii2bids,deface]', 'tox', 'pytest', 'sphinx-rtd-theme', 'myst-parser', 'sphinx_design']
-extras           = ['psychopy', 'dicom-parser']
+extras           = ['psychopy', 'csa-header >= 2.0.1']
 
 [project.urls]
 documentation    = 'https://bidscoin.readthedocs.io'
