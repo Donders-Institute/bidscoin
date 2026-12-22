@@ -1,12 +1,15 @@
 import pytest
 import shutil
 import csv
+import gzip
+import json
+import numpy as np
 from pydicom.data import get_testdata_file
 from nibabel.testing import data_path
 from pathlib import Path
 from bidscoin import bcoin
 from bidscoin import utilities
-from bidscoin.utilities import dicomsort, rawmapper, bidsparticipants
+from bidscoin.utilities import dicomsort, rawmapper, bidsparticipants, physio
 from importlib.util import find_spec
 
 
@@ -172,3 +175,17 @@ def test_rawmapper(raw_dicomdir, tmp_path):
     assert len(mapperdata) == 7
     assert mapperdata[6]   == ['Doe^Peter', '04-Brain-MRA', 'Doe^98890234', '04-Brain-MRA']
     assert (tmp_path/'Doe^98890234'/'04-Brain-MRA').is_dir()
+
+
+def test_physio2tsv(tmp_path):
+    physiodata = {'UUID': 'uuid', 'ScanDate': '2020-04-28T10:30:15', 'Freq': 400.0, 'SliceMap': None, 'Meta': {},
+                  'ACQ': np.array([False, False, True, True]), 'RESP': np.array([10, 11, 12, 13]), 'PULS': np.array([20, 21, 22, 23])}
+    physio.physio2tsv(physiodata, tmp_path/'sub-01_physio.tsv')
+    tsvbytes = (tmp_path/'sub-01_physio.tsv.gz').read_bytes()
+    sidecar  = json.loads((tmp_path/'sub-01_physio.json').read_text())
+    assert gzip.decompress(tsvbytes).decode().splitlines() == ['10\t20', '11\t21', '12\t22', '13\t23']
+    assert tsvbytes[3] == 0                         # = Gzip header flags -> No filename
+    assert tsvbytes[4:8] == bytes(4)                # = Gzip header timestamp
+    assert sidecar['Columns'] == ['RESP', 'PULS']
+    assert sidecar['StartTime'] == -2/400
+    assert sidecar['AcquisitionTime'] == '10:30:15'

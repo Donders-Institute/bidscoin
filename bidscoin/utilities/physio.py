@@ -15,7 +15,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import dateutil.parser
 import gzip
-import sys
 from importlib.metadata import version
 from typing import Union
 from pydicom import dcmread, tag, multival
@@ -384,10 +383,8 @@ def physio2tsv(physio: dict, tsvfile: Union[str, Path]):
     for key in physiotable:
         physiotable[key] = physio[key]
     LOGGER.verbose(f"Writing physiological traces to: '{tsvfile}'")
-    # physiotable.to_csv(tsvfile, header=False, index=False, sep='\t', compression='infer')   # Note, though easier then the file-opening below, this gives this validator warning: GZIP_HEADER_MTIME The gzip header contains a non-zero timestamp (Github #284)
-    kwargs = {'compresslevel':9, 'mtime':0, 'name' if sys.version_info >= (3,12) else 'filename':''}
-    with gzip.open(tsvfile, 'wt', **kwargs) as fid:
-        physiotable.to_csv(fid, sep='\t', index=False, header=False)
+    tsvdata = physiotable.to_csv(sep='\t', index=False, header=False)
+    tsvfile.write_bytes(gzip.compress(tsvdata.encode(), mtime=0))   # NB: Saving with to_csv(tsvfile) would put a timestamp and filename in the gzip header, which gives GZIP_HEADER validator warnings (GitHub issue #284)
 
     # Write a json side-car file
     try:
