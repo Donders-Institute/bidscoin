@@ -7,6 +7,9 @@
 ### Changed
 - Parse the Siemens CSA header (e.g. `MrPhoenixProtocol` values) with `csa_header` instead of the deprecated `dicom_parser`
 
+### Fixed
+- Physio `.tsv.gz` files no longer store a timestamp and filename in the gzip header (GitHub issue #284)
+
 ## [4.6.2] - 2025-06-19
 
 ### Added
